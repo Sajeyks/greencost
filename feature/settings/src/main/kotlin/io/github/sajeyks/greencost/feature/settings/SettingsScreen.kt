@@ -183,6 +183,7 @@ internal fun SettingsScreen(onDataDeleted: () -> Unit, onUpdateAvailable: () -> 
                     onClick = viewModel::checkForUpdates,
                 )
             }
+            GcLinkRow("Privacy policy", onClick = { context.open(viewModel.appInfo.privacyPage) })
             GcLinkRow("Source code on GitHub", onClick = { context.open(viewModel.appInfo.sourcePage) })
             GcLinkRow("Get the app link", onClick = { context.open(viewModel.appInfo.downloadPage) }, supporting = viewModel.appInfo.shortLink)
             GcLinkRow("Open-source licences", onClick = { showLicences = true })

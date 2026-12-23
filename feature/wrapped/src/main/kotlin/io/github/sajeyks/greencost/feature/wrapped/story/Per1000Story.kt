@@ -6,7 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -36,12 +37,20 @@ internal fun ColumnScope.Per1000Story(r: WrappedReport, s: StoryStyle) {
         BigText(Format.per1000(per1000), s.accent)
         Lead("went to fees.", s.text2)
     }
-    HundredSquares(per1000.toFloat() / 10f, s.accent, "100 squares of KSh 10 each; ${Format.per1000(per1000)} of them is fees")
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        LegendDot(EmptyCell, "Reached the other side", s.text2)
-        LegendDot(s.accent, "Fees", s.text2)
+    // Sized to leave room for the rest of the story on a phone screen without scrolling.
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        HundredSquares(
+            per1000.toFloat() / 10f,
+            s.accent,
+            "100 squares of KSh 10 each; ${Format.per1000(per1000)} of them is fees",
+            Modifier.weight(1f).widthIn(max = 200.dp),
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Each square is KSh 10.", style = smallStyle, color = s.text2)
+            LegendDot(EmptyCell, "Reached the other side", s.text2)
+            LegendDot(s.accent, "Fees", s.text2)
+        }
     }
-    Text("Each square is KSh 10.", style = smallStyle, color = s.text2)
     Panel(s) {
         ValueRow("Total moved out", Format.ksh(r.summary.moneyOut), s.text2, s.text)
         ValueRow("Total fees", Format.ksh(r.summary.totalFees), s.text2, s.accent)
@@ -57,11 +66,11 @@ internal fun ColumnScope.Per1000Story(r: WrappedReport, s: StoryStyle) {
 
 /** A 10×10 grid; the first [filled] squares (fractional) are fees. */
 @Composable
-private fun HundredSquares(filled: Float, fill: Color, description: String) {
-    Canvas(Modifier.fillMaxWidth().aspectRatio(1f).semantics { contentDescription = description }) {
-        val gap = 4.dp.toPx()
+private fun HundredSquares(filled: Float, fill: Color, description: String, modifier: Modifier = Modifier) {
+    Canvas(modifier.aspectRatio(1f).semantics { contentDescription = description }) {
+        val gap = 3.dp.toPx()
         val cell = (size.width - gap * 9) / 10
-        val radius = CornerRadius(4.dp.toPx())
+        val radius = CornerRadius(3.dp.toPx())
         for (i in 0 until 100) {
             val x = (i % 10) * (cell + gap)
             val y = (i / 10) * (cell + gap)

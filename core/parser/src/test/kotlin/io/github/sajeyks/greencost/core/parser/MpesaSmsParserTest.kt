@@ -50,9 +50,9 @@ class MpesaSmsParserTest {
         assertEquals("0712***678", t.counterparty?.phone)
     }
 
-    @Test fun `transfer to a name without a phone is Pochi la Biashara`() {
+    @Test fun `transfer to a name without a phone counts as sent to a person`() {
         val t = parsed("SBC2DE3FG4 Confirmed. Ksh200.00 sent to MAMA MBOGA SHOP on 6/1/23 at 8:00 AM. New M-PESA balance is Ksh3,010.50. Transaction cost, Ksh7.00.")
-        assertEquals(TransactionKind.POCHI, t.kind)
+        assertEquals(TransactionKind.SEND_MONEY, t.kind)
         assertEquals(ksh("7"), t.fee)
         assertNull(t.counterparty?.phone)
     }
@@ -158,6 +158,49 @@ class MpesaSmsParserTest {
     @Test fun `a real transaction mentioning a notice word is still read`() {
         val t = parsed("SBQ6RS7TU8 Confirmed. Ksh500.00 sent to JANE OFFER SHOP 0712345678 on 17/1/23 at 9:00 AM. New M-PESA balance is Ksh1,000.00. Transaction cost, Ksh7.00. Amount you can transact within the day is 499,500.00. Download M-PESA app.")
         assertEquals(TransactionKind.SEND_MONEY, t.kind)
+    }
+
+    @Test fun `KCB M-PESA savings in both directions, with either spelling`() {
+        val into = parsed("UC1AB2CD3E Confirmed. Ksh500.00 transfered to KCB M-PESA account on 3/3/26 at 9:10 AM. New M-PESA balance is Ksh1,200.00, new KCB M-PESA Saving account balance is Ksh2,500.00.")
+        assertEquals(TransactionKind.SAVINGS_IN, into.kind)
+        assertEquals("KCB M-PESA", into.counterparty?.name)
+        val out = parsed("UC2AB3CD4E Confirmed. You have transfered Ksh1,000.00 from your KCB M-PESA account on 4/3/26 at 6:15 PM. KCB M-PESA Account balance is Ksh1,500.00. New M-PESA balance is Ksh2,200.00.")
+        assertEquals(TransactionKind.SAVINGS_OUT, out.kind)
+        assertEquals(Money.ofShillings(2200), out.balanceAfter)
+    }
+
+    @Test fun `a reversal that takes money back out is still a reversal`() {
+        val t = parsed("UC3AB4CD5E confirmed. Reversal of transaction UC0AB1CD2E has been successfully reversed  on 5/3/26  at 1:00 PM and Ksh300.00 is debited from your M-PESA account. New M-PESA account balance is Ksh900.00.")
+        assertEquals(TransactionKind.REVERSAL, t.kind)
+        assertEquals("UC0AB1CD2E", t.relatedReceipt)
+    }
+
+    @Test fun `balance and limit enquiries, business account receipts and unclaimed transfers are ignored`() {
+        listOf(
+            "UC4AB5CD6E Confirmed . Your M-Shwari Deposit Account balance is Ksh1,250.00 .Transaction cost Ksh 0.00.",
+            "UC5AB6CD7E confirmed. Your KCB M-PESA balance is: 0. Saving Account; 2,500.00   at 9:00 AM.",
+            "UC6AB7CD8E Confirmed. Your loan limit is 500.00.A fee of 8.64% inclusive of 20% excise duty is applicable.",
+            "UC7AB8CD9E Confirmed.on 6/3/26 at 2:00 PMKsh200.00 received from 0712345678 Jane Doe. New Account balance is Ksh900.00. Transaction cost, Ksh0.00.",
+            "UC8AB9CD0E Confirmed. Ksh1,000.00 received from JOHN DOE on 7/3/26 at 3:00 PM. Code is ABCD. Please withdraw the funds at an M-PESA agent within 7 days.",
+        ).forEach { assertTrue(it, parse(it) is ParseResult.Ignored) }
+    }
+
+    @Test fun `real Fuliza messages, 2026 wording`() {
+        val draw = parsed("ULL8Y6JHKE Confirmed. Fuliza M-PESA amount is Ksh 112.39. Access Fee charged Ksh 1.13. Total Fuliza M-PESA outstanding amount is Ksh113.52 due on 20/01/27. To check daily charges, Dial *334#OK Select Query Charges")
+        assertEquals(TransactionKind.FULIZA_DRAW, draw.kind)
+        assertEquals(Money.parse("112.39"), draw.amount)
+        assertEquals(Money.parse("1.13"), draw.fuliza!!.accessFee)
+        assertEquals(Money.parse("113.52"), draw.fuliza!!.outstandingAfter)
+
+        val partial = parsed("ULL8Y6L4XJ\n Confirmed. Ksh 1500.00 from your M-PESA has been used to partially pay your outstanding Fuliza M-PESA. Your available Fuliza M-PESA limit is Ksh 4608.25. Your M-PESA balance is 0.00.")
+        assertEquals(TransactionKind.FULIZA_REPAY, partial.kind)
+        assertEquals(Money.ofShillings(1500), partial.amount)
+        assertEquals(false, partial.fuliza!!.fullyRepaid)
+        assertEquals("ULL8Y6L4XJ", partial.receiptCode)
+
+        val full = parsed("ULL8Y6MC3C\n Confirmed. Ksh 151.75 from your M-PESA has been used to fully pay your outstanding Fuliza M-PESA. Available Fuliza M-PESA limit is Ksh 4760.00. Your M-PESA balance is 348.25.")
+        assertEquals(true, full.fuliza!!.fullyRepaid)
+        assertEquals(Money.parse("151.75"), full.amount)
     }
 
     @Test fun `unknown confirmed message is reported, not dropped`() {

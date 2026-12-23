@@ -136,6 +136,11 @@ class MpesaSmsParser(
     }
 
     private fun savings(c: Context): Transaction? {
+        // "You have transfered Ksh1,000.00 from your KCB M-PESA account" (KCB M-PESA withdrawals)
+        SAVINGS_FROM_YOUR.find(c.body)?.let { m ->
+            val amount = Patterns.money(m.groupValues[1]) ?: return null
+            return c.build(TransactionKind.SAVINGS_OUT, amount, Counterparty(name = m.groupValues[2].trim()))
+        }
         val m = SAVINGS.find(c.body) ?: return null
         val amount = Patterns.money(m.groupValues[1]) ?: return null
         val kind = if (m.groupValues[2].equals("to", ignoreCase = true)) TransactionKind.SAVINGS_IN else TransactionKind.SAVINGS_OUT
@@ -161,14 +166,14 @@ class MpesaSmsParser(
         val m = SEND.find(c.body) ?: return null
         val amount = Patterns.money(m.groupValues[1]) ?: return null
         val (name, phone) = Patterns.splitNamePhone(m.groupValues[2])
-        // A transfer to a name with no phone number is Pochi la Biashara.
-        val kind = if (phone != null) TransactionKind.SEND_MONEY else TransactionKind.POCHI
-        return c.build(kind, amount, Counterparty(name = name, phone = phone))
+        // Since 2024 most person-to-person sends hide the number, and a Pochi la Biashara
+        // payment reads the same, so a send with no number is counted as sent to a person.
+        return c.build(TransactionKind.SEND_MONEY, amount, Counterparty(name = name, phone = phone))
     }
 
     companion object {
         /** Bump when parsing changes, so stored transactions can be re-parsed from their raw text. */
-        const val VERSION = 1
+        const val VERSION = 3
         val NAIROBI: ZoneId = ZoneId.of("Africa/Nairobi")
 
         /** Attempts that never moved money: checked before any matcher. */
@@ -209,6 +214,19 @@ class MpesaSmsParser(
                 """\bdownload\b.*\bapp\b""",
                 """\bBonga\b""",
                 """\b(?:offer|promotion|win|congratulations)\b""",
+                // Balance and limit enquiries: "Your M-Shwari Deposit Account balance is", "Your KCB M-PESA balance is:"
+                """^\w{10}\s+confirmed\s*\.?\s*\.?\s*Your .{0,40}?(?:balance|loan limit) is""",
+                """\bloan limit is\b""",
+                """start PIN""",
+                """M-PESA Assistant was registered""",
+                // Money into a business till or Pochi account, not the personal M-PESA wallet
+                """New Account balance is""",
+                """\bReceive $AMT from""",
+                """received Airtime of""",
+                // Money sent to someone not registered, waiting to be collected
+                """Please withdraw the funds at an M-PESA agent""",
+                // "Transaction X has been reversed. Your account balance is now..." (business account)
+                """has been reversed\.\s+Your account balance is now""",
                 """\bregistered\b.*\bM-PESA\b""",
                 """(?:dear customer|welcome to M-PESA)""",
             ).joinToString("|"),
@@ -221,13 +239,15 @@ class MpesaSmsParser(
             """$AMT from your M-PESA has been used to (fully|partially) pay your outstanding Fuliza""",
         )
         private val REVERSAL = Patterns.regex(
-            """Reversal of transaction ([A-Z0-9]{10}) has been successfully reversed.*?$AMT is credited""",
+            """Reversal of transaction ([A-Z0-9]{10}) has been successfully reversed.*?$AMT is (?:credited|debited)""",
         )
         private val RECEIVED = Patterns.regex("""You have received $AMT from (.+?) $ON_DATE""")
         private val WITHDRAW = Patterns.regex("""Withdraw $AMT from (\d+) - (.+?)\s*New M-PESA balance""")
         private val DEPOSIT = Patterns.regex("""Give $AMT cash to (.+?)\s*New M-PESA balance""")
         private val AIRTIME = Patterns.regex("""You bought $AMT of airtime(?: for (\d+))?""")
-        private val SAVINGS = Patterns.regex("""$AMT transferred (to|from) (.+?) account""")
+        // M-Pesa spells it both "transferred" and "transfered".
+        private val SAVINGS = Patterns.regex("""$AMT transferr?ed (to|from) (.+?) account""")
+        private val SAVINGS_FROM_YOUR = Patterns.regex("""transferr?ed $AMT from your (.+?) account""")
         private val PAYBILL = Patterns.regex("""$AMT sent to (.+?) for account (.+?) $ON_DATE""")
         private val BUY_GOODS = Patterns.regex("""$AMT paid to (.+?) $ON_DATE""")
         private val SEND = Patterns.regex("""$AMT sent to (.+?) $ON_DATE""")

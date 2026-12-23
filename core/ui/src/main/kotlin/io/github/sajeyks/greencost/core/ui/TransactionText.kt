@@ -6,7 +6,7 @@ import io.github.sajeyks.greencost.core.model.TransactionKind
 /** How a transaction is named on screen. Share cards never use this: they carry no names. */
 object TransactionText {
     fun kind(kind: TransactionKind): String = when (kind) {
-        TransactionKind.SEND_MONEY -> "Send money"
+        TransactionKind.SEND_MONEY -> "Sent to a person"
         TransactionKind.POCHI -> "Pochi la Biashara"
         TransactionKind.BUY_GOODS -> "Till"
         TransactionKind.PAYBILL -> "Paybill"

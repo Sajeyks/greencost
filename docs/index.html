@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GreenCost: see what M-Pesa really costs you</title>
+<title>GreenCost: is M-Pesa a big hidden cost?</title>
 <meta name="description" content="GreenCost reads your M-Pesa messages on your phone and adds up every fee, back to your oldest message. Free and open source.">
-<meta property="og:title" content="GreenCost: what has M-Pesa cost you?">
+<meta property="og:title" content="Is M-Pesa a big hidden cost? Find out from your own messages">
 <meta property="og:description" content="Every M-Pesa fee on your phone, added up. Your Wrapped, ready to share. Free, open source, and nothing leaves your phone.">
+<meta property="og:image" content="https://sajeyks.github.io/greencost/screenshots/card.png">
+<meta property="og:url" content="https://sajeyks.github.io/greencost/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2CB34A">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230E1A12'/%3E%3Cpath d='M50 50 L69.28 27.02 A30 30 0 1 1 50 20 Z' fill='%232CB34A' transform='rotate(0)'/%3E%3C/svg%3E">
 <style>
@@ -24,7 +27,7 @@
   .cta:hover { filter: brightness(1.06); }
   .cta:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   .small { font-size: 14px; color: var(--text2); }
-  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 40px 0; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px; margin: 40px 0; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; }
   .card h2 { font-size: 17px; margin: 0 0 6px; }
   .card p { margin: 0; color: var(--text2); font-size: 15px; }
@@ -32,7 +35,20 @@
   ol { padding-left: 22px; }
   ol li { margin: 6px 0; }
   a { color: var(--greentext); }
+  .shots { display:flex; gap:14px; overflow-x:auto; margin: 40px -24px 8px; padding: 4px 24px 12px; scroll-snap-type: x mandatory; }
+  .shots img { flex: 0 0 auto; width: 210px; height: auto; border-radius: 22px; border: 1px solid var(--border); scroll-snap-align: start; box-shadow: 0 6px 24px rgba(14,26,18,.08); }
+  h2.section { font-size: 24px; margin: 48px 0 12px; }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin: 10px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 10px 0 0; color: var(--text2); font-size: 16px; }
+  ul.plain { padding-left: 20px; } ul.plain li { margin: 6px 0; }
+  .follow { display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px; }
+  .follow a { display:inline-flex; align-items:center; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); text-decoration:none; font-weight:600; color: var(--ink); }
   footer { margin-top: 48px; border-top: 1px solid var(--border); padding-top: 20px; }
+  .protect{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap}
+  .protect figure{flex:1 1 200px;margin:0;max-width:280px}
+  .protect img{width:100%;border-radius:16px;display:block}
+  .protect figcaption{font-size:14px;margin-top:6px;opacity:.8}
 </style>
 </head>
 <body>
@@ -46,14 +62,23 @@
     GreenCost
   </div>
 
-  <h1>How much has M-Pesa cost you?</h1>
-  <p class="lede">GreenCost reads the M-Pesa messages already on your phone and adds up every <span class="fee">fee</span>, back to your oldest message. Then it turns them into your Wrapped, ready to share.</p>
+  <h1>Is M-Pesa a big hidden cost?</h1>
+  <p class="lede">An open-source experiment. GreenCost reads the M-Pesa messages already on your phone and adds up every <span class="fee">fee</span>, back to your oldest message, so you can judge for yourself. Your findings are your own: they depend on how you use M-Pesa.</p>
 
   <a class="cta" href="https://github.com/Sajeyks/greencost/releases/latest/download/greencost.apk">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>
     Download for Android
   </a>
   <p class="small">Free and open source. Android 8 or newer. The app updates itself from GitHub releases.</p>
+
+  <div class="shots" aria-label="Screenshots">
+    <img src="screenshots/insights.png" alt="Insights: fees paid, fee per KSh 1,000 sent and money moved out" loading="lazy">
+    <img src="screenshots/wrapped.png" alt="Wrapped story: how much M-Pesa has charged you since your first message" loading="lazy">
+    <img src="screenshots/wrapped-ratio.png" alt="Wrapped story: fee for every KSh 1,000 you moved out" loading="lazy">
+    <img src="screenshots/timeline.png" alt="Timeline: a heatmap of fees for every month" loading="lazy">
+    <img src="screenshots/share.png" alt="Share sheet with a ready-made card" loading="lazy">
+    <img src="screenshots/insights-dark.png" alt="Insights in dark mode" loading="lazy">
+  </div>
 
   <div class="grid">
     <div class="card"><h2>Every fee, added up</h2><p>Send money, withdrawals, paybill, till, Pochi, all of it, plus what Fuliza really cost you.</p></div>
@@ -62,18 +87,47 @@
     <div class="card"><h2>Stays on your phone</h2><p>Nothing is uploaded. GreenCost reads only messages from MPESA and never sends SMS.</p></div>
   </div>
 
-  <h2>Installing</h2>
+  <h2 class="section">Private by design</h2>
+  <ul class="plain">
+    <li>No account, no server, no ads, no analytics.</li>
+    <li>Reads only messages from MPESA, and never sends SMS.</li>
+    <li>Everything stays on your phone. It goes online only to check for its own updates.</li>
+    <li>A statement's password is used once and never saved.</li>
+  </ul>
+
+  <h2 class="section">Installing</h2>
   <ol>
     <li>Tap <strong>Download for Android</strong> and open <code>greencost.apk</code>.</li>
     <li>If Android asks, allow installs from your browser or files app.</li>
+    <li>If Google Play Protect says <strong>App scan recommended</strong>, tap <strong>Scan app</strong>. After a few seconds it says <strong>This app looks safe</strong>; tap <strong>Install</strong>. More on this below.</li>
     <li>Open GreenCost and allow SMS access when it asks. That's it.</li>
   </ol>
 
+  <div class="card" id="warning" style="margin-top:20px">
+    <h2>Why does Play Protect step in?</h2>
+    <p>Android shows its strongest warning for any app that is installed from outside the Play Store <em>and</em> reads SMS, because scam apps abuse that permission. GreenCost needs SMS access to read your M-Pesa messages, so it gets a check too. It isn't on the Play Store yet, so Google hasn't seen it before. Tap <strong>Scan app</strong>: Google checks the app and comes back with <strong>This app looks safe</strong>. If your phone shows a stronger warning instead, tap <strong>More details</strong>, then <strong>Install anyway</strong>.</p>
+    <p style="margin-top:10px">What GreenCost actually does with that access: it reads only messages from MPESA, keeps everything on your phone, and has no server to send anything to. Every line of code is <a href="https://github.com/Sajeyks/greencost">public on GitHub</a>, and every release is built from it there. If you'd rather not install it, that's a fair choice.</p>
+    <div class="protect">
+      <figure><img src="screenshots/protect-scan.png" alt="Google Play Protect: App scan recommended, with Scan app and Don't install app buttons" loading="lazy"><figcaption>1. Tap <strong>Scan app</strong></figcaption></figure>
+      <figure><img src="screenshots/protect-safe.png" alt="Google Play Protect: This app looks safe, with an Install button" loading="lazy"><figcaption>2. Tap <strong>Install</strong></figcaption></figure>
+    </div>
+  </div>
+
+  <h2 class="section">Questions</h2>
+  <details><summary>Is it safe to give it SMS access?</summary><p>GreenCost only reads messages from MPESA, keeps everything on your phone and has no server to send anything to. All the code is public on GitHub.</p></details>
+  <details><summary>Why isn't it on the Play Store?</summary><p>It's distributed straight from GitHub for now. Every release is built from the public code and signed with the same key, and the app checks both before it updates.</p></details>
+  <details><summary>My older messages are gone. Can it still count them?</summary><p>Yes. Download your M-Pesa statement as a PDF and import it from Settings. Anything already counted from SMS is recognised and skipped.</p></details>
+  <details><summary>Does it cost anything?</summary><p>No. GreenCost is free and open source, with no ads.</p></details>
+
+  <h2 class="section">Follow the developer</h2>
+  <div class="follow">
+    <a href="https://x.com/ahsam254" rel="me noopener">X · @ahsam254</a>
+    <a href="https://www.tiktok.com/@ahsam_254" rel="me noopener">TikTok · @ahsam_254</a>
+  </div>
+
   <footer class="small">
+    <a href="privacy.html">Privacy policy</a> ·
     Source code: <a href="https://github.com/Sajeyks/greencost">github.com/Sajeyks/greencost</a> ·
-    Follow the developer:
-    <a href="https://x.com/ahsam254" rel="me noopener">X @ahsam254</a> ·
-    <a href="https://www.tiktok.com/@ahsam_254" rel="me noopener">TikTok @ahsam_254</a> ·
     Not affiliated with Safaricom or M-Pesa.
   </footer>
 </main>

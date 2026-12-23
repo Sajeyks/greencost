@@ -1,68 +1,84 @@
-# GreenCost
+<p align="center">
+  <img src="docs/logo.svg" width="88" alt="">
+</p>
 
-How much has M-Pesa cost you? GreenCost reads the M-Pesa messages already on your Android phone, adds up every fee back to your oldest message, and turns it into a Wrapped you can share.
+<h1 align="center">GreenCost</h1>
 
-**Download:** https://sajeyks.github.io/greencost
+<p align="center"><strong>Is M-Pesa a big hidden cost, or not?</strong><br>
+An open-source experiment. GreenCost adds up every fee and Fuliza charge on your phone, back to your oldest message, so you can see for yourself.</p>
 
-- Every fee, from the message's own `Transaction cost`. Fuliza's real cost too, including the daily charges no SMS states.
-- Fee per KSh 1,000 sent: what M-Pesa takes from every thousand.
-- Wrapped: All-time, and a new one each December.
-- Insights, Timeline heatmap, and every transaction with its original message.
-- Import password-protected M-Pesa PDF statements for years your SMS no longer has. Nothing is counted twice.
-- Share cards for WhatsApp, Instagram, X and Facebook. Every card carries the download link and a QR code, and "Hide my amounts" keeps only ratios and percentages.
-- Nothing leaves the phone. GreenCost reads only messages from MPESA and never sends SMS.
+<p align="center">
+  <a href="https://github.com/Sajeyks/greencost/releases/latest/download/greencost.apk"><strong>⬇ Download for Android</strong></a>
+  ·
+  <a href="https://sajeyks.github.io/greencost">Website</a>
+  ·
+  <a href="https://github.com/Sajeyks/greencost/releases">All releases</a>
+</p>
 
-## Building
+<p align="center">
+  <img src="docs/screenshots/insights.png" width="23%" alt="Insights: fees paid, fee per KSh 1,000 sent and money moved out">
+  <img src="docs/screenshots/wrapped.png" width="23%" alt="Wrapped story: how much M-Pesa has charged you since your first message">
+  <img src="docs/screenshots/timeline.png" width="23%" alt="Timeline: a heatmap of fees for every month of every year">
+  <img src="docs/screenshots/share.png" width="23%" alt="Share sheet with a ready-made card for WhatsApp, Instagram, X and Facebook">
+</p>
 
-Needs JDK 17 and the Android SDK (compileSdk 37).
+## The experiment
 
-```sh
-./gradlew testDebugUnitTest testGithubDebugUnitTest   # unit tests
-./gradlew assembleGithubDebug                         # app/build/outputs/apk/github/debug/
-```
+M-Pesa fees are small one at a time, so nobody adds them up. GreenCost does, from the messages already on your phone, and shows the total next to what you moved, as **fee per KSh 1,000 sent**.
 
-Two flavours:
+There's no verdict built in. For some people the total is pocket change; for others it's a month's rent. **Your findings are your own**, and they depend on how you use M-Pesa.
 
-| Flavour | Updates | Network |
-|---|---|---|
-| `github` | Updates itself from GitHub releases (checksum and signing key are checked) | Only to fetch GreenCost's own releases |
-| `play` | Left to the store | None |
+## What it shows you
 
-The code is split into modules (`core:*` for shared units, `feature:*` for screens; features never depend on each other). See `plan.md` §3 for the map.
+- **Every fee, added up.** Send money, withdrawals, paybill, till and Pochi, read from each message's own "Transaction cost".
+- **What Fuliza really cost.** Access fees plus the daily charges no SMS ever states, worked out from what you borrowed and repaid.
+- **Fee per KSh 1,000 sent.** One number for how much M-Pesa takes from every thousand you move.
+- **Your Wrapped.** All-time, and a new one every December: your total, your priciest habits, your peak month and day.
+- **Insights and Timeline.** Last 30 days to all time, fees by month, where they came from, and every transaction with its original message.
+- **Older years from PDF statements.** Add a password-protected M-Pesa statement for years your SMS no longer has. Nothing is counted twice.
+- **Cards made for sharing.** Story, square and post sizes for WhatsApp, Instagram, X and Facebook, with "Hide my amounts" to share only ratios and percentages.
 
-## Releases
+## Private by design
 
-Installed apps update to the newest GitHub release, so **every release must be signed with the same key**. If that key is lost, no installed copy can ever update again: keep an offline backup.
+- No account, no server, no ads, no analytics.
+- Reads only messages from MPESA, and never sends SMS.
+- Everything stays in the app's private storage on your phone.
+- The app goes online only to check GitHub for its own updates.
+- A statement's password is used once to open it and never saved.
 
-One-time setup:
+Full details: [privacy policy](https://sajeyks.github.io/greencost/privacy.html).
 
-1. Create the key and load the secrets: `scripts/setup-signing.sh`. It asks for a password (typed only by you), creates `~/greencost-release.jks`, and sets the four Actions secrets with the GitHub CLI, or tells you what to paste at Settings › Secrets and variables › Actions:
-   - `GREENCOST_KEYSTORE_BASE64`: the key file, base64-encoded
-   - `GREENCOST_KEYSTORE_PASSWORD`, `GREENCOST_KEY_PASSWORD`, `GREENCOST_KEY_ALIAS` (`greencost`)
+## Installing
 
-   **Back up the key yourself.** GitHub secrets are write-only: nobody, not even you, can download them again. Keep the `.jks` and the password in a password manager plus one offline copy. If the key is lost, installed copies can never be updated.
-2. Turn on GitHub Pages: Settings › Pages › Deploy from branch `main`, folder `/docs`.
+1. On your Android phone (Android 8 or newer), tap **[Download for Android](https://github.com/Sajeyks/greencost/releases/latest/download/greencost.apk)**.
+2. Open `greencost.apk`. If Android asks, allow installs from your browser.
+3. If Google Play Protect says *App scan recommended*, tap **Scan app**. A few seconds later it says *This app looks safe*; tap **Install**. (If your phone shows a stronger warning, tap **More details › Install anyway**.) Play Protect checks every app from outside the Play Store that reads SMS, because scam apps abuse that permission. GreenCost reads only MPESA messages and keeps everything on your phone; the code is all here to check.
+4. Open GreenCost and allow SMS access. Your numbers are ready in under a minute.
 
-To sign locally instead, create `keystore.properties` in the project root (it is git-ignored):
+GreenCost updates itself: when a new release is out, it offers to install it.
 
-```properties
-storeFile=greencost.jks
-storePassword=…
-keyAlias=greencost
-keyPassword=…
-```
+## Questions
 
-To publish a release:
+**Is it safe to give it SMS access?**
+GreenCost only reads messages from MPESA, keeps everything on your phone and has no server to send anything to. The code is all here to check.
 
-1. Write the notes in `.github/release-notes/vX.Y.Z.md`. Lines starting with `- ` appear in the app's update sheet.
-2. Tag and push: `git tag v0.1.0 && git push origin v0.1.0`.
+**Why isn't it on the Play Store?**
+It's distributed straight from GitHub for now. Every release is built from this code and signed with the same key, and the app checks both before updating.
 
-The release workflow runs the tests, builds and verifies the signed APK, writes `update.json` (version code, SHA-256), and creates the release with `greencost.apk`. The download page always points at `releases/latest/download/greencost.apk`.
+**My older messages are gone. Can it still count them?**
+Yes. Download your M-Pesa statement as a PDF and import it from Settings. Transactions already counted from SMS are recognised and skipped.
 
-## Privacy
+**Why don't the numbers match my M-Pesa balance?**
+GreenCost counts fees and money sent, not your balance. If messages were deleted, the Timeline points out the stretches where records are missing.
 
-GreenCost has no account, no server and no analytics. Messages are read on the phone and stored only in the app's private database. The GitHub build goes online only to check for its own updates. PDF statement passwords are used once to open the file and never stored.
+## Follow
+
+Made by Sajeyks. Follow along on [X @ahsam254](https://x.com/ahsam254) and [TikTok @ahsam_254](https://www.tiktok.com/@ahsam_254).
+
+GreenCost is an experiment, not a finished product, and may get things wrong. Found a bug or a message it doesn't read? [Open an issue](https://github.com/Sajeyks/greencost/issues). Code contributions aren't being taken right now. Building it yourself: see [DEVELOPING.md](DEVELOPING.md).
 
 ## Licence
 
-MIT. Fonts: Space Grotesk, Inter and JetBrains Mono under the SIL Open Font License. Not affiliated with Safaricom or M-Pesa.
+[MIT](LICENSE). Fonts: Space Grotesk, Inter and JetBrains Mono, under the SIL Open Font License.
+
+GreenCost is an independent project, not affiliated with Safaricom or M-Pesa.

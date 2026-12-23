@@ -14,4 +14,7 @@ data class AppInfo(
 ) {
     /** The download page without the scheme, as printed on cards. */
     val shortLink: String get() = downloadPage.removePrefix("https://").removePrefix("http://").trimEnd('/')
+
+    /** The privacy policy, published next to the download page. */
+    val privacyPage: String get() = downloadPage.trimEnd('/') + "/privacy.html"
 }

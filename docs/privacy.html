@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreenCost privacy policy</title>
+<meta name="description" content="GreenCost reads M-Pesa messages on your phone and keeps everything there. No account, no server, no analytics.">
+<meta name="theme-color" content="#2CB34A">
+<style>
+  :root { --green:#2CB34A; --ink:#0E1A12; --bg:#F4F5EF; --surface:#FFFFFF; --text2:#4F5F54; --greentext:#1A7F32; --border:#E2E5DA; --violet:#7A3FD1; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0B120D; --surface:#141E17; --ink:#EDF2EE; --text2:#A7B5AB; --greentext:#5BD176; --border:#26382C; --violet:#B79CFF; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 24px 64px; }
+  .brand { display:flex; align-items:center; gap:12px; font-weight:700; font-size:20px; }
+  h1 { font-size: clamp(36px, 7vw, 56px); line-height:1.05; letter-spacing:-0.02em; margin: 40px 0 16px; }
+  .lede { font-size: 20px; color: var(--text2); max-width: 34em; }
+  .cta { display:inline-flex; align-items:center; gap:10px; margin: 28px 0 8px; padding: 18px 28px; border-radius: 16px; background: var(--green); color: #fff; font-weight: 700; font-size: 18px; text-decoration: none; }
+  .cta:hover { filter: brightness(1.06); }
+  .cta:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .small { font-size: 14px; color: var(--text2); }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 40px 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; }
+  .card h2 { font-size: 17px; margin: 0 0 6px; }
+  .card p { margin: 0; color: var(--text2); font-size: 15px; }
+  .fee { color: var(--violet); font-weight: 700; }
+  ol { padding-left: 22px; }
+  ol li { margin: 6px 0; }
+  a { color: var(--greentext); }
+  .shots { display:flex; gap:14px; overflow-x:auto; margin: 40px -24px 8px; padding: 4px 24px 12px; scroll-snap-type: x mandatory; }
+  .shots img { flex: 0 0 auto; width: 210px; height: auto; border-radius: 22px; border: 1px solid var(--border); scroll-snap-align: start; box-shadow: 0 6px 24px rgba(14,26,18,.08); }
+  h2.section { font-size: 24px; margin: 48px 0 12px; }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin: 10px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 10px 0 0; color: var(--text2); font-size: 16px; }
+  ul.plain { padding-left: 20px; } ul.plain li { margin: 6px 0; }
+  .follow { display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px; }
+  .follow a { display:inline-flex; align-items:center; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); text-decoration:none; font-weight:600; color: var(--ink); }
+  footer { margin-top: 48px; border-top: 1px solid var(--border); padding-top: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="./" style="text-decoration:none;color:inherit">
+    <img src="logo.svg" width="36" height="36" alt="">
+    GreenCost
+  </a>
+
+  <h1 style="font-size:40px">Privacy policy</h1>
+  <p class="small">Last updated 24 December 2026. Applies to the GreenCost Android app, both the GitHub download and any app-store version.</p>
+
+  <p class="lede">Short version: GreenCost reads your M-Pesa messages on your phone, does its sums there, and keeps the results there. Nothing is sent to us or to anyone else, because there is no "us" server to send it to.</p>
+
+  <h2 class="section">What the app reads</h2>
+  <ul class="plain">
+    <li><strong>SMS from the sender MPESA.</strong> With your permission, GreenCost reads M-Pesa confirmation messages to find each transaction's amount, fee, date, other party and balance. It ignores messages from every other sender. It never sends SMS.</li>
+    <li><strong>New M-Pesa messages as they arrive</strong>, if you leave "Keep tracking new fees" on, so your totals stay current. You can turn this off in Settings.</li>
+    <li><strong>PDF statements you choose to import.</strong> The statement's password is used once to open the file and is never saved.</li>
+  </ul>
+
+  <h2 class="section">What it stores, and where</h2>
+  <p>Transactions it found (including the original message text, so you can check it), your settings, and a list of statements you imported. All of it lives in the app's private storage on your phone, which other apps can't read. GreenCost has no account and no cloud backup of its own.</p>
+
+  <h2 class="section">What leaves your phone</h2>
+  <ul class="plain">
+    <li><strong>Nothing about you or your money.</strong> No messages, transactions, amounts, names or numbers are uploaded. There are no analytics, ads, trackers or crash-reporting services in the app.</li>
+    <li><strong>Update checks (GitHub download only).</strong> The app asks GitHub for the latest release details and, if you agree, downloads the update. GitHub sees an ordinary web request from your phone, as it would from any browser, under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>. No personal data is included. App-store versions don't do this and have no internet access at all.</li>
+    <li><strong>Things you share yourself.</strong> If you share a card or export a CSV, it goes wherever you send it. Share cards never include names or phone numbers, and "Hide my amounts" removes the shilling figures.</li>
+  </ul>
+
+  <h2 class="section">Your control</h2>
+  <ul class="plain">
+    <li><strong>Delete everything:</strong> Settings › Delete all GreenCost data removes everything GreenCost stored. Uninstalling the app does the same. Your SMS themselves are never changed or deleted.</li>
+    <li><strong>Stop reading SMS:</strong> remove GreenCost's SMS permission in Android settings at any time.</li>
+    <li><strong>Check for yourself:</strong> the full source code is public at <a href="https://github.com/Sajeyks/greencost">github.com/Sajeyks/greencost</a>.</li>
+  </ul>
+
+  <h2 class="section">Children</h2>
+  <p>GreenCost is not directed at children and collects no information from anyone.</p>
+
+  <h2 class="section">Changes and contact</h2>
+  <p>If this policy changes, the new version is published on this page with a new date. Questions: <a href="https://github.com/Sajeyks/greencost/issues">open an issue on GitHub</a> or message <a href="https://x.com/ahsam254">@ahsam254 on X</a>.</p>
+
+  <footer class="small">
+    <a href="./">GreenCost home</a> · Not affiliated with Safaricom or M-Pesa.
+  </footer>
+</main>
+</body>
+</html>
