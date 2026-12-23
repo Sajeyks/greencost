@@ -15,6 +15,8 @@ An open-source experiment. GreenCost adds up every fee and Fuliza charge on your
   <a href="https://github.com/Sajeyks/greencost/releases">All releases</a>
 </p>
 
+<p align="center"><sub>Every release is scanned on VirusTotal: the report link is at the bottom of each <a href="https://github.com/Sajeyks/greencost/releases/latest">release's notes</a>. <a href="#check-it-yourself">How to check your download</a>.</sub></p>
+
 <p align="center">
   <img src="docs/screenshots/insights.png" width="23%" alt="Insights: fees paid, fee per KSh 1,000 sent and money moved out">
   <img src="docs/screenshots/wrapped.png" width="23%" alt="Wrapped story: how much M-Pesa has charged you since your first message">

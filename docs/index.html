@@ -70,6 +70,27 @@
     Download for Android
   </a>
   <p class="small">Free and open source. Android 8 or newer. The app updates itself from GitHub releases.</p>
+  <p class="small" id="verify">Every release is scanned on VirusTotal. <a href="https://github.com/Sajeyks/greencost/releases/latest">See the latest release</a>.</p>
+  <script>
+    // Show the current APK's fingerprint and its VirusTotal report, straight from GitHub.
+    fetch("https://api.github.com/repos/Sajeyks/greencost/releases/latest")
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(rel => {
+        const apk = (rel.assets || []).find(a => a.name === "greencost.apk");
+        const sha = apk && apk.digest && apk.digest.startsWith("sha256:") ? apk.digest.slice(7) : null;
+        if (!sha) return;
+        const p = document.getElementById("verify");
+        p.textContent = "";
+        const vt = document.createElement("a");
+        vt.href = "https://www.virustotal.com/gui/file/" + sha;
+        vt.textContent = "VirusTotal report for " + rel.tag_name;
+        const code = document.createElement("code");
+        code.textContent = sha.slice(0, 12) + "…" + sha.slice(-6);
+        code.title = sha;
+        p.append("Scanned for viruses: ", vt, " · SHA-256 ", code);
+      })
+      .catch(() => {});
+  </script>
 
   <div class="shots" aria-label="Screenshots">
     <img src="screenshots/insights.png" alt="Insights: fees paid, fee per KSh 1,000 sent and money moved out" loading="lazy">
