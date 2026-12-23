@@ -88,6 +88,25 @@ jobs:
             git tag -l --format='%(contents)' "$TAG" > notes.md
           fi
           printf '\n\nDownload: https://github.com/%s/releases/download/%s/greencost.apk\n' "$GITHUB_REPOSITORY" "$TAG" >> notes.md
+          # Lets anyone check the file: compare this fingerprint with the one VirusTotal shows.
+          sha=$(sha256sum greencost.apk | cut -d' ' -f1)
+          printf '\nSHA-256: `%s`\nVirusTotal: https://www.virustotal.com/gui/file/%s\n' "$sha" "$sha" >> notes.md
+
+      - name: Send the APK to VirusTotal
+        # So the VirusTotal link in the release notes opens a report. Never blocks a release.
+        continue-on-error: true
+        env:
+          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+        run: |
+          if [ -z "$VIRUSTOTAL_API_KEY" ]; then
+            echo "::notice::VIRUSTOTAL_API_KEY is not set; upload greencost.apk at virustotal.com by hand."
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 20 \
+            --header "x-apikey: $VIRUSTOTAL_API_KEY" \
+            --form file=@greencost.apk \
+            https://www.virustotal.com/api/v3/files > /dev/null
+          echo "Sent to VirusTotal: https://www.virustotal.com/gui/file/$(sha256sum greencost.apk | cut -d' ' -f1)"
 
       - name: Publish release
         env:

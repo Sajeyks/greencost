@@ -57,6 +57,12 @@ Full details: [privacy policy](https://sajeyks.github.io/greencost/privacy.html)
 
 GreenCost updates itself: when a new release is out, it offers to install it.
 
+### Check it yourself
+
+You don't have to take my word that the app is clean. Every [release](https://github.com/Sajeyks/greencost/releases) lists the SHA-256 fingerprint of its APK and a link to its VirusTotal report, where dozens of antivirus engines have scanned it.
+
+To check the file you actually downloaded, upload it at [virustotal.com](https://www.virustotal.com) and compare the SHA-256 on the report's Details tab with the one on the release page. If they match, it's the same file GitHub built from this code. VirusTotal may say the file is an archive with more than one file inside: that's normal for an APK, so upload it anyway.
+
 ## Questions
 
 **Is it safe to give it SMS access?**
