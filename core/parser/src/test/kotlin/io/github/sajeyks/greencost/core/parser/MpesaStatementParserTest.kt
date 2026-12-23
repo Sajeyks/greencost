@@ -72,6 +72,23 @@ class MpesaStatementParserTest {
         assertEquals(setOf("SBQ1QQ1QQ1/FZ", "SBQ1QQ1QQ1/TX"), r.map { it.key }.toSet())
     }
 
+    @Test fun `other networks, banks, salaries and transfers from abroad are read`() {
+        val text = """
+            QAC1AA1AA1 2026-03-01 10:00:00 Offnet C2B Transfer to 2547******333 - PETER OTIENO Completed -2,000.00 8,000.00
+            QAC1AA1AA1 2026-03-01 10:00:00 Offnet C2B Transfer Charge Completed -9.00 7,991.00
+            QAC2BB2BB2 2026-03-02 11:00:00 Offnet B2C Transfer by 123456AIRTEL MONEY via API to - JANE DOE Completed 500.00 8,491.00
+            QAC3CC3CC3 2026-03-03 12:00:00 Transfer from Bank 247247 - SOME BANK Completed 10,000.00 18,491.00
+            QAC4DD4DD4 2026-03-04 13:00:00 Receive International Transfer From 999999 - REMIT CO Completed 3,000.00 21,491.00
+            QAC5EE5EE5 2026-03-05 14:00:00 Salary Payment from 111111 - EMPLOYER LTD Completed 40,000.00 61,491.00
+        """.trimIndent()
+        val r = parser.parse(text)
+        assertEquals(0, r.notUnderstood)
+        val offnet = r.transactions.first { it.receiptCode == "QAC1AA1AA1" }
+        assertEquals(TransactionKind.SEND_MONEY, offnet.kind)
+        assertEquals(ksh("9"), offnet.fee)
+        assertEquals(4, r.transactions.count { it.kind == TransactionKind.RECEIVED })
+    }
+
     @Test fun `non-statement text says so`() {
         assertTrue(parser.parse("Hello, this is a letter.").looksEmpty)
     }

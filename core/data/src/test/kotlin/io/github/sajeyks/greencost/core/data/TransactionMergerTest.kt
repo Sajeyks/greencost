@@ -18,10 +18,11 @@ class TransactionMergerTest {
         version: Int = 1,
         estimated: Boolean = false,
         balance: Long? = 500,
+        kind: TransactionKind = TransactionKind.SEND_MONEY,
     ) = Transaction(
         key = "QAB1CD2EF3/TX",
         receiptCode = "QAB1CD2EF3",
-        kind = TransactionKind.SEND_MONEY,
+        kind = kind,
         amount = Money.ofShillings(amount),
         fee = fee?.let(Money::ofShillings),
         feeEstimated = estimated,
@@ -63,5 +64,15 @@ class TransactionMergerTest {
         val o = TransactionMerger.merge(tx(fee = null, version = 1), tx(fee = 13, version = 2))
         assertTrue(o is TransactionMerger.Outcome.Merged)
         assertEquals(2, o.result.parserVersion)
+    }
+
+    @Test fun `a statement's type wins over the SMS guess`() {
+        val pdf = tx(sources = setOf(DataSource.PDF), smsId = null, kind = TransactionKind.POCHI)
+        val merged = TransactionMerger.merge(tx(), pdf).result
+        assertEquals(TransactionKind.POCHI, merged.kind)
+        assertEquals(setOf(DataSource.SMS, DataSource.PDF), merged.sources)
+        // A later rescan of the SMS keeps it.
+        val rescanned = TransactionMerger.merge(merged, tx(version = 9)).result
+        assertEquals(TransactionKind.POCHI, rescanned.kind)
     }
 }

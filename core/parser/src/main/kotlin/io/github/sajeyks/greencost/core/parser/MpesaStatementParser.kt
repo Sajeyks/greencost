@@ -123,6 +123,10 @@ class MpesaStatementParser {
         d.contains("OverDraft of Credit Party", true) || d.contains("Fuliza M-Pesa", true) && d.contains("disburse", true) -> TransactionKind.FULIZA_DRAW
         d.contains("OD Loan Repayment", true) || d.contains("Overdraft Repayment", true) || d.contains("Fuliza", true) && d.contains("repay", true) -> TransactionKind.FULIZA_REPAY
         d.contains("Reversal", true) -> TransactionKind.REVERSAL
+        // Money from another network (Airtel Money) arrives as "Offnet B2C Transfer by ...".
+        d.contains("Offnet B2C", true) -> TransactionKind.RECEIVED
+        // Money sent to another network: "Offnet C2B Transfer to 0733... - NAME". It carries a fee.
+        d.contains("Offnet C2B", true) -> TransactionKind.SEND_MONEY
         d.contains("Small Business", true) -> TransactionKind.POCHI
         d.contains("Customer Transfer", true) || d.contains("Send Money", true) -> TransactionKind.SEND_MONEY
         d.contains("Merchant Payment", true) || d.contains("Buy Goods", true) -> TransactionKind.BUY_GOODS
@@ -132,7 +136,9 @@ class MpesaStatementParser {
         d.contains("M-Shwari Withdraw", true) || d.contains("from M-Shwari", true) || d.contains("KCB M-PESA Withdraw", true) -> TransactionKind.SAVINGS_OUT
         d.contains("Airtime", true) || d.contains("Bundle", true) -> TransactionKind.AIRTIME
         d.contains("Deposit of Funds", true) || d.contains("Agent Deposit", true) -> TransactionKind.DEPOSIT
-        d.contains("Funds received", true) || d.contains("Business Payment from", true) || d.contains("Promotion Payment", true) || d.contains("Received from", true) -> TransactionKind.RECEIVED
+        d.contains("Funds received", true) || d.contains("Business Payment from", true) || d.contains("Promotion Payment", true) ||
+            d.contains("Received from", true) || d.contains("Transfer from Bank", true) || d.contains("International Transfer From", true) ||
+            d.contains("Salary Payment", true) -> TransactionKind.RECEIVED
         else -> null
     }
 
@@ -152,7 +158,7 @@ class MpesaStatementParser {
 
     companion object {
         /** Bump when the reading changes, like the SMS parser. */
-        const val VERSION = 1
+        const val VERSION = 2
 
         private val TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
         private val START = Regex("""^[A-Z0-9]{10}\s+\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}""")

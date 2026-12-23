@@ -48,7 +48,7 @@ internal fun NoMessagesScreen(
             GcNumberedRow(3, "Another SMS app is hiding them. Check your default SMS app’s spam or archive.")
         }
         Text(
-            "New M-Pesa messages will show up each time you open GreenCost. PDF statements are coming in a later update.",
+            "New M-Pesa messages will show up each time you open GreenCost. You can also add an M-Pesa PDF statement in Settings.",
             style = GcTheme.type.caption,
             color = GcTheme.colors.text2,
         )

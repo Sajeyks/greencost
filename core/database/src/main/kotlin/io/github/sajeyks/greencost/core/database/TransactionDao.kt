@@ -3,6 +3,7 @@ package io.github.sajeyks.greencost.core.database
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -41,6 +42,13 @@ interface TransactionDao {
 
     @Insert
     suspend fun insertStatementImport(row: StatementImportEntity): Long
+
+    @Update
+    suspend fun updateStatementImport(row: StatementImportEntity)
+
+    /** The earlier import of a statement covering the same dates, if any. */
+    @Query("SELECT * FROM statement_imports WHERE firstDate IS :firstDate AND lastDate IS :lastDate ORDER BY importedAtEpochMillis DESC LIMIT 1")
+    suspend fun statementImportFor(firstDate: String?, lastDate: String?): StatementImportEntity?
 
     @Query("SELECT * FROM statement_imports ORDER BY importedAtEpochMillis DESC")
     fun observeStatementImports(): Flow<List<StatementImportEntity>>

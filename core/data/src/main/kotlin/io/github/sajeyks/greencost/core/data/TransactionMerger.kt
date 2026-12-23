@@ -22,9 +22,10 @@ object TransactionMerger {
         if (existing == null) return Outcome.Added(incoming)
         require(existing.key == incoming.key) { "merge needs the same key" }
 
-        // Same SMS read again by a newer parser: take the new reading.
+        // Same SMS read again by a newer parser: take the new reading, but keep a statement's type.
         if (existing.smsId != null && existing.smsId == incoming.smsId && incoming.parserVersion > existing.parserVersion) {
-            return Outcome.Merged(incoming.copy(sources = existing.sources + incoming.sources))
+            val kind = if (DataSource.PDF in existing.sources) existing.kind else incoming.kind
+            return Outcome.Merged(incoming.copy(kind = kind, sources = existing.sources + incoming.sources))
         }
 
         val amountsDiffer = existing.amount != incoming.amount
@@ -39,6 +40,8 @@ object TransactionMerger {
             else -> existing.fee
         }
         val merged = existing.copy(
+            // A statement names the type exactly (an SMS can't tell Pochi from a person).
+            kind = if (incomingIsOfficial) incoming.kind else existing.kind,
             amount = if (amountsDiffer && incomingIsOfficial) incoming.amount else existing.amount,
             fee = fee,
             feeEstimated = if (fee == existing.fee) existing.feeEstimated else incoming.feeEstimated,

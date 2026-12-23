@@ -122,14 +122,19 @@ class TransactionRepository @Inject constructor(
         dao.deleteAllStatementImports()
     }
 
+    /**
+     * One entry per statement: importing the same statement again (same dates) folds into its
+     * entry. Grouping here also tidies entries stored twice by older versions.
+     */
     val statementImports: Flow<List<StatementImport>> = dao.observeStatementImports().map { rows ->
-        rows.map {
+        rows.groupBy { it.firstDate to it.lastDate }.values.map { same ->
+            val latest = same.first() // newest first
             StatementImport(
-                fileName = it.fileName,
-                importedAt = Instant.ofEpochMilli(it.importedAtEpochMillis),
-                firstDate = it.firstDate?.let(LocalDate::parse),
-                lastDate = it.lastDate?.let(LocalDate::parse),
-                result = ImportResult(it.rows, it.added, it.merged, it.conflicts, 0),
+                fileName = latest.fileName,
+                importedAt = Instant.ofEpochMilli(latest.importedAtEpochMillis),
+                firstDate = latest.firstDate?.let(LocalDate::parse),
+                lastDate = latest.lastDate?.let(LocalDate::parse),
+                result = ImportResult(latest.rows, same.sumOf { it.added }, same.sumOf { it.merged }, same.sumOf { it.conflicts }, 0),
             )
         }
     }
@@ -138,18 +143,35 @@ class TransactionRepository @Inject constructor(
     suspend fun importStatement(fileName: String, transactions: List<Transaction>, notUnderstood: Int): ImportResult {
         val result = store(transactions).copy(read = transactions.size, notUnderstood = notUnderstood)
         val dates = transactions.map { it.occurredAt.toLocalDate() }
-        dao.insertStatementImport(
-            StatementImportEntity(
-                fileName = fileName,
-                importedAtEpochMillis = System.currentTimeMillis(),
-                firstDate = dates.minOrNull()?.toString(),
-                lastDate = dates.maxOrNull()?.toString(),
-                rows = transactions.size,
-                added = result.added,
-                merged = result.merged,
-                conflicts = result.conflicts,
-            ),
-        )
+        val first = dates.minOrNull()?.toString()
+        val last = dates.maxOrNull()?.toString()
+        val earlier = dao.statementImportFor(first, last)
+        if (earlier != null) {
+            // The same statement again: add to its entry instead of listing it twice.
+            dao.updateStatementImport(
+                earlier.copy(
+                    fileName = fileName,
+                    importedAtEpochMillis = System.currentTimeMillis(),
+                    rows = transactions.size,
+                    added = earlier.added + result.added,
+                    merged = earlier.merged + result.merged,
+                    conflicts = earlier.conflicts + result.conflicts,
+                ),
+            )
+        } else {
+            dao.insertStatementImport(
+                StatementImportEntity(
+                    fileName = fileName,
+                    importedAtEpochMillis = System.currentTimeMillis(),
+                    firstDate = first,
+                    lastDate = last,
+                    rows = transactions.size,
+                    added = result.added,
+                    merged = result.merged,
+                    conflicts = result.conflicts,
+                ),
+            )
+        }
         return result
     }
 
