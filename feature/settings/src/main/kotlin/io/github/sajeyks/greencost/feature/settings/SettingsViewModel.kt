@@ -50,8 +50,6 @@ data class SettingsUiState(
     val sms: SmsSource = SmsSource(0, null),
     val imports: List<StatementImport> = emptyList(),
     val scanning: Boolean = false,
-    /** Messages that look like transactions but aren't understood yet. */
-    val unknown: Int = 0,
 )
 
 sealed interface SettingsEvent {
@@ -78,15 +76,13 @@ class SettingsViewModel @Inject constructor(
         transactions.transactions,
         transactions.statementImports,
         scanManager.state,
-        transactions.unrecognizedCount,
-    ) { prefs, all, imports, scan, unknown ->
+    ) { prefs, all, imports, scan ->
         val fromSms = all.filter { DataSource.SMS in it.sources }
         SettingsUiState(
             prefs = prefs,
             sms = SmsSource(fromSms.size, fromSms.minOfOrNull { it.occurredAt.toLocalDate() }),
             imports = imports,
             scanning = scan is ScanState.Scanning,
-            unknown = unknown,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 

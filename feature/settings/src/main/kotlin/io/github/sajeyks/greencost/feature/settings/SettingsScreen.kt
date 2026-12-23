@@ -63,7 +63,7 @@ import io.github.sajeyks.greencost.core.updater.UpdateState
 import java.time.LocalDate
 
 @Composable
-internal fun SettingsScreen(onDataDeleted: () -> Unit, onUpdateAvailable: () -> Unit, onHelpRead: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+internal fun SettingsScreen(onDataDeleted: () -> Unit, onUpdateAvailable: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pdf by viewModel.pdf.collectAsStateWithLifecycle()
     val update by viewModel.updateState.collectAsStateWithLifecycle()
@@ -139,7 +139,7 @@ internal fun SettingsScreen(onDataDeleted: () -> Unit, onUpdateAvailable: () -> 
         }
 
         Section("Data sources")
-        SmsCard(state, onHelpRead)
+        SmsCard(state)
         PdfCard(pdf, state, onPick = { pickPdf.launch(arrayOf("application/pdf")) }, viewModel = viewModel)
 
         Section("Your data")
@@ -226,10 +226,9 @@ private fun Appearance.label() = when (this) {
 }
 
 @Composable
-private fun SmsCard(state: SettingsUiState, onHelpRead: () -> Unit) {
+private fun SmsCard(state: SettingsUiState) {
     val c = GcTheme.colors
     GcCard {
-      Column {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(GcIcons.Message, contentDescription = null, tint = c.greenText)
             Column(Modifier.weight(1f)) {
@@ -242,14 +241,6 @@ private fun SmsCard(state: SettingsUiState, onHelpRead: () -> Unit) {
             }
             if (state.prefs.liveTracking) GcChip("Live")
         }
-        if (state.unknown > 0) {
-            GcLinkRow(
-                "Help read ${Format.count(state.unknown)} " + if (state.unknown == 1) "message" else "messages",
-                onClick = onHelpRead,
-                supporting = "GreenCost doesn't know their format yet. Tell it what they are in one tap.",
-            )
-        }
-      }
     }
 }
 

@@ -6,9 +6,9 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [TransactionEntity::class, UnrecognizedMessageEntity::class, StatementImportEntity::class],
-    version = 3,
+    version = 2,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class GreenCostDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao

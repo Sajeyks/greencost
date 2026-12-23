@@ -2,7 +2,6 @@ package io.github.sajeyks.greencost.core.database
 
 import androidx.room.Dao
 import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
@@ -24,12 +23,8 @@ interface TransactionDao {
     @Query("SELECT * FROM unrecognized_messages ORDER BY receivedAtEpochMillis DESC")
     fun observeUnrecognized(): Flow<List<UnrecognizedMessageEntity>>
 
-    /** New rows only: a rescan must not undo the user's "reported" or "not a transaction". */
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertUnrecognized(rows: List<UnrecognizedMessageEntity>)
-
-    @Query("UPDATE unrecognized_messages SET status = :status, label = :label WHERE smsId = :smsId")
-    suspend fun setUnrecognizedStatus(smsId: Long, status: String, label: String?)
+    @Upsert
+    suspend fun upsertUnrecognized(rows: List<UnrecognizedMessageEntity>)
 
     @Query("DELETE FROM unrecognized_messages WHERE smsId IN (:smsIds)")
     suspend fun deleteUnrecognized(smsIds: List<Long>)

@@ -11,8 +11,7 @@ import kotlinx.serialization.Serializable
 /**
  * @param onDataDeleted everything was wiped: start again from onboarding.
  * @param onUpdateAvailable a manual check found a release: show the update sheet.
- * @param onHelpRead open the list of messages GreenCost couldn't read.
  */
-fun NavGraphBuilder.settingsScreen(onDataDeleted: () -> Unit, onUpdateAvailable: () -> Unit, onHelpRead: () -> Unit) {
-    composable<SettingsRoute> { SettingsScreen(onDataDeleted = onDataDeleted, onUpdateAvailable = onUpdateAvailable, onHelpRead = onHelpRead) }
+fun NavGraphBuilder.settingsScreen(onDataDeleted: () -> Unit, onUpdateAvailable: () -> Unit) {
+    composable<SettingsRoute> { SettingsScreen(onDataDeleted = onDataDeleted, onUpdateAvailable = onUpdateAvailable) }
 }

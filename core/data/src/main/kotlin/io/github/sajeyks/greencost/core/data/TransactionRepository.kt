@@ -8,8 +8,6 @@ import io.github.sajeyks.greencost.core.database.toModel
 import io.github.sajeyks.greencost.core.insights.FeeEstimator
 import io.github.sajeyks.greencost.core.insights.FeeSummary
 import io.github.sajeyks.greencost.core.model.ImportResult
-import io.github.sajeyks.greencost.core.model.MessageLabel
-import io.github.sajeyks.greencost.core.model.UnknownMessage
 import io.github.sajeyks.greencost.core.model.RawMessage
 import io.github.sajeyks.greencost.core.model.StatementImport
 import io.github.sajeyks.greencost.core.model.Transaction
@@ -41,15 +39,7 @@ class TransactionRepository @Inject constructor(
 
     val transactionCount: Flow<Int> = dao.observeCount()
 
-    /** Messages not understood that are still in play (not dismissed as "not a transaction"). */
-    val unknownMessages: Flow<List<UnknownMessage>> = dao.observeUnrecognized()
-        .map { rows -> rows.map { it.toModel() }.filter { it.status != UnknownMessage.Status.DISMISSED } }
-        .flowOn(Dispatchers.Default)
-
-    val unrecognizedCount: Flow<Int> = unknownMessages.map { it.size }.distinctUntilChanged()
-
-    suspend fun markUnknown(smsId: Long, status: UnknownMessage.Status, label: MessageLabel?) =
-        dao.setUnrecognizedStatus(smsId, status.name, label?.name)
+    val unrecognizedCount: Flow<Int> = dao.observeUnrecognized().map { it.size }
 
     /** Parses a batch of SMS and merges it in. Returns what changed plus the parsed transactions. */
     suspend fun ingestSms(messages: List<RawMessage>): Pair<ImportResult, List<Transaction>> {
@@ -78,7 +68,7 @@ class TransactionRepository @Inject constructor(
             }
         }
         val result = store(parsed.values.toList()).copy(read = read, notUnderstood = unrecognized.size)
-        if (unrecognized.isNotEmpty()) dao.insertUnrecognized(unrecognized)
+        if (unrecognized.isNotEmpty()) dao.upsertUnrecognized(unrecognized)
         if (understoodSmsIds.isNotEmpty()) dao.deleteUnrecognized(understoodSmsIds)
         return result to parsed.values.toList()
     }

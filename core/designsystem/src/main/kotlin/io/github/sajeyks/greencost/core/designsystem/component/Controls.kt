@@ -139,25 +139,3 @@ fun RowScope.GcBottomBarItem(label: String, icon: ImageVector, selected: Boolean
     }
 }
 
-/** A pill that can be picked from a group, e.g. one-tap answers. Green with white text when on. */
-@Composable
-fun GcChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val c = GcTheme.colors
-    Box(
-        modifier
-            .heightIn(min = GcDimens.touchTarget)
-            .clip(RoundedCornerShape(50))
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text,
-            style = GcTheme.type.bodySmall,
-            color = if (selected) c.onGreen else c.text,
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(if (selected) c.green else c.surface2)
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-        )
-    }
-}

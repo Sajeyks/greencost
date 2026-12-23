@@ -70,12 +70,7 @@ internal fun ReadyScreen(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GcStatTile("Time covered", span?.replaceFirstChar(Char::uppercase) ?: "–", Modifier.weight(1f), valueStyle = GcTheme.type.title.copy(fontSize = GcTheme.type.number.fontSize))
-            GcStatTile(
-                "Not understood",
-                Format.count(ready.notUnderstood),
-                Modifier.weight(1f),
-                supporting = if (ready.notUnderstood > 0) "Help read them in Settings" else null,
-            )
+            GcStatTile("Not understood", Format.count(ready.notUnderstood), Modifier.weight(1f))
         }
     }
 }

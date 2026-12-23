@@ -81,12 +81,7 @@ Gradle modules (each shared unit lives once; features never depend on each other
 ### 4.4 How the parser works
 - One small matcher per message type: a regex for the shape plus field extractors. Ordered, first match wins.
 - Amounts: strip `Ksh`/`KES`, commas, spaces. Dates: handle `d/M/yy` and `d/M/yyyy`, 12-hour time.
-- Anything with a receipt code or "Confirmed" that matches nothing goes to **"Not understood"** (count on the Ready screen; Settings › SMS inbox › "Help read N messages").
-- **Help read these** (`feature:unknown`): each message is shown already redacted (`MessageRedactor`: codes → `XXXXXXXXXX`, digits → `#`, ALL-CAPS names → `NAME`, emails → `EMAIL`) in an editable box. The user taps what it is (Sent money, Paid a till or paybill, Withdrew cash, Received, Airtime, Fuliza, Savings or loan, Something else, Not a transaction) and then:
-  - **Send on GitHub** opens the repo's `sms-format.yml` issue form pre-filled (kind, redacted message, app + parser version). One more tap to submit.
-  - **Send another way** opens the share sheet with the same text.
-  - **Not a transaction** hides it locally (it stops counting as not understood) and can optionally be reported too.
-  - Rescans keep the user's choice; a later parser that understands or ignores the message clears it.
+- Anything with a receipt code or "Confirmed" that matches nothing is kept as **"Not understood"** (count on the Ready screen) and re-read on rescan, so a parser update picks it up. No in-app reporting: formats are hardened by testing on real phones.
 - **Fee fallback** (`FeeEstimator`): if an outgoing transaction states no cost, use the stated fee of the user's own nearest-in-time transaction of the same kind in the same amount band (within 2 years). No tariff table is invented. Marked `feeEstimated` and shown with "~" and a note in the detail. Airtime is never estimated.
 
 ### 4.5 Fuliza (the hidden cost)
@@ -200,7 +195,7 @@ A year Wrapped swaps the year-level parts of stories 4–5 for months and days w
 ## 11. Milestones
 
 1. ✅ **Foundations** — real app ID, theme from the design, bottom-bar navigation (Wrapped · Insights · Timeline · Settings), Room schema with migrations, CI.
-2. 🟡 **Parser + corpus** — SMS parser for all §4.3 types, non-transaction notices ignored, PDF statement parser, "Not understood" store with user-assisted reporting. Still needs real redacted SMS fixtures and the real sample statement (on its way), Fuliza especially.
+2. 🟡 **Parser + corpus** — SMS parser for all §4.3 types, non-transaction notices ignored, PDF statement parser, "Not understood" store. Still needs real redacted SMS fixtures and the real sample statement (on its way), Fuliza especially.
 3. ✅ **First run** — splash, welcome, one SMS prompt (read + receive), denied, no-messages, scan with progress, Ready screen.
 4. ✅ **Wrapped** — All-time and per-year Wrapped (years unlock 1 Dec, "so far" until 31 Dec), six stories, auto-advance, tap/hold controls, screen-reader mode, Share on every story, Wrapped tab.
 5. ✅ **Insights** — dashboard with 30D/6M/year/All, change vs the period before, fee per KSh 1,000, tappable fee bars, where fees came from, Fuliza card, "what would have saved you money", latest fees; Timeline heatmap, year table, peaks; tap a month → its transactions → the original message.
@@ -208,7 +203,7 @@ A year Wrapped swaps the year-level parts of stories 4–5 for months and days w
 7. ✅ **Sharing** — card renderer (Story/Square/Post at full resolution), link + QR on every card, captions with the link, WhatsApp/Instagram/X/Facebook/Save/More, remembered "Hide my amounts", landing page in `docs/`.
 8. 🟡 **Releases & auto-update** — `github`/`play` flavours, updater (checksum + signer check, PackageInstaller), update sheet, release workflow writing `update.json`. Left: create the signing key and secrets, enable Pages, push tag `v0.1.0`.
 9. ✅ **PDF statements** — import with password (used once, never stored), same merge rule, "already recorded" count, import list, months from PDFs on the Timeline.
-10. ✅ **Filling holes** — "Help read these" with redacted one-tap reports, balance-based gap check on the Timeline ("N stretches are missing records" → add a statement), fee fallback from the user's own history.
+10. ✅ **Filling holes** — balance-based gap check on the Timeline ("N stretches are missing records" → add a statement), fee fallback from the user's own history.
 11. **Later** — Swahili, home-screen widget, encrypted database. Done early: dark/light option, CSV export.
 
 ## 12. Open questions

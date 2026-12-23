@@ -39,8 +39,6 @@ import io.github.sajeyks.greencost.feature.settings.navigation.settingsScreen
 import io.github.sajeyks.greencost.feature.timeline.navigation.timelineScreen
 import io.github.sajeyks.greencost.feature.transactions.navigation.navigateToTransactions
 import io.github.sajeyks.greencost.feature.transactions.navigation.transactionsScreen
-import io.github.sajeyks.greencost.feature.unknown.navigation.navigateToUnknownMessages
-import io.github.sajeyks.greencost.feature.unknown.navigation.unknownMessagesScreen
 import io.github.sajeyks.greencost.feature.update.UpdateSheetHost
 import io.github.sajeyks.greencost.feature.wrapped.navigation.navigateToWrapped
 import io.github.sajeyks.greencost.feature.wrapped.navigation.wrappedHubScreen
@@ -104,9 +102,7 @@ fun GreenCostNavHost(startWithOnboarding: Boolean, link: AppLink?, onLinkHandled
                     navController.navigate(OnboardingGraph) { popUpTo(navController.graph.id) { inclusive = true } }
                 },
                 onUpdateAvailable = { updateRequested = true },
-                onHelpRead = { navController.navigateToUnknownMessages() },
             )
-            unknownMessagesScreen(onBack = { navController.popBackStack() })
         }
         if (tab != null) BottomBar(tab) { navController.navigateToTab(it) }
     }

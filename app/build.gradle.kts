@@ -80,7 +80,6 @@ dependencies {
     implementation(project(":feature:transactions"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:update"))
-    implementation(project(":feature:unknown"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
