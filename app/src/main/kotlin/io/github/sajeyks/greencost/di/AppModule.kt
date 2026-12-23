@@ -6,6 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.sajeyks.greencost.BuildConfig
 import io.github.sajeyks.greencost.core.model.AppInfo
+import io.github.sajeyks.greencost.core.model.SocialLink
 import io.github.sajeyks.greencost.core.updater.UpdateConfig
 import javax.inject.Singleton
 
@@ -21,6 +22,10 @@ object AppModule {
         downloadPage = BuildConfig.DOWNLOAD_PAGE,
         sourcePage = "https://github.com/${BuildConfig.GITHUB_OWNER}/${BuildConfig.GITHUB_REPO}",
         selfUpdates = BuildConfig.SELF_UPDATE,
+        socials = listOf(
+            SocialLink("X", "@ahsam254", "https://x.com/ahsam254"),
+            SocialLink("TikTok", "@ahsam_254", "https://www.tiktok.com/@ahsam_254"),
+        ),
     )
 
     @Provides

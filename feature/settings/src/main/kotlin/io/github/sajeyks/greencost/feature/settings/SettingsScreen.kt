@@ -187,6 +187,15 @@ internal fun SettingsScreen(onDataDeleted: () -> Unit, onUpdateAvailable: () -> 
             GcLinkRow("Get the app link", onClick = { context.open(viewModel.appInfo.downloadPage) }, supporting = viewModel.appInfo.shortLink)
             GcLinkRow("Open-source licences", onClick = { showLicences = true })
         }
+
+        if (viewModel.appInfo.socials.isNotEmpty()) {
+            Section("Follow the developer")
+            GcCard {
+                viewModel.appInfo.socials.forEach { social ->
+                    GcLinkRow(social.network, onClick = { context.open(social.url) }, supporting = social.handle)
+                }
+            }
+        }
     }
 
     if (confirmDelete) {
