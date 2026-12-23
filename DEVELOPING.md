@@ -32,7 +32,7 @@ One-time setup:
 
    **Back up the key yourself.** GitHub secrets are write-only: nobody, not even you, can download them again. Keep the `.jks` and the password in a password manager plus one offline copy. If the key is lost, installed copies can never be updated.
 2. Turn on GitHub Pages: Settings › Pages › Deploy from branch `main`, folder `/docs`.
-3. Optional: add a `VIRUSTOTAL_API_KEY` secret (free key from your VirusTotal profile › API key). Each release then sends its APK to VirusTotal, so the report link in the release notes works. Without it, upload the APK at virustotal.com by hand.
+3. Optional: add a `VIRUSTOTAL_API_KEY` secret (free key from your VirusTotal profile › API key). Each release then sends its APK to VirusTotal, so the report link in the release notes works. Without it, upload the APK at virustotal.com by hand. For a release made before the key was set (or when VirusTotal was down), run Actions › "VirusTotal for a release" › Run workflow with its tag.
 
 To sign locally instead, create `keystore.properties` in the project root (it is git-ignored):
 
