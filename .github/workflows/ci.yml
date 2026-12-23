@@ -14,17 +14,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests
-        run: ./gradlew testDebugUnitTest testGithubDebugUnitTest --stacktrace
-      - name: Build both flavours
-        run: ./gradlew assembleGithubDebug assemblePlayDebug
-      - uses: actions/upload-artifact@v4
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Tests and both flavours
+        run: |
+          # Retry: Maven Central sometimes rate-limits shared runners (HTTP 429).
+          for attempt in 1 2 3; do
+            ./gradlew testDebugUnitTest testGithubDebugUnitTest assembleGithubDebug assemblePlayDebug && exit 0
+            echo "::warning::Build attempt $attempt failed; retrying in $((attempt * 60))s"
+            sleep $((attempt * 60))
+          done
+          exit 1
+      - uses: actions/upload-artifact@v5
         with:
           name: greencost-debug
           path: app/build/outputs/apk/github/debug/*.apk
