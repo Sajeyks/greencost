@@ -1,0 +1,2 @@
+-keep,includedescriptorclasses class io.github.sajeyks.greencost.core.updater.**$$serializer { *; }
+-keepclassmembers class io.github.sajeyks.greencost.core.updater.** { *** Companion; }

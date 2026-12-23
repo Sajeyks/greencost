@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only to fetch GreenCost's own releases from GitHub. No data is ever sent. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lets the GitHub build install its own updates (the user still confirms with Android). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>

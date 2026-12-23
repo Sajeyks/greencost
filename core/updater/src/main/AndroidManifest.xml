@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- INTERNET and REQUEST_INSTALL_PACKAGES are declared by the app's github flavor only:
+         the Play build never goes online. -->
+    <application>
+        <receiver android:name=".InstallResultReceiver" android:exported="false" />
+    </application>
+</manifest>

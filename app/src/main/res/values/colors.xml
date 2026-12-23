@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors core:designsystem GcPalette / GcColors, for XML-only surfaces (icon, splash, window). -->
+    <color name="gc_green">#FF2CB34A</color>
+    <color name="gc_ink">#FF0E1A12</color>
+    <color name="gc_violet">#FF7A3FD1</color>
+    <color name="gc_white">#FFFFFFFF</color>
+    <color name="gc_window">#FFF4F5EF</color>
+</resources>

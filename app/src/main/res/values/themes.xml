@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.GreenCost" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/gc_window</item>
+    </style>
+
+    <!-- Splash: green, white coin, ink slice (see canvas "Splash"). -->
+    <style name="Theme.GreenCost.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/gc_green</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark</item>
+        <item name="postSplashScreenTheme">@style/Theme.GreenCost</item>
+    </style>
+</resources>
