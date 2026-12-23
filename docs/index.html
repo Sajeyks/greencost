@@ -35,8 +35,14 @@
   ol { padding-left: 22px; }
   ol li { margin: 6px 0; }
   a { color: var(--greentext); }
-  .shots { display:flex; gap:14px; overflow-x:auto; margin: 40px -24px 8px; padding: 4px 24px 12px; scroll-snap-type: x mandatory; }
-  .shots img { flex: 0 0 auto; width: 210px; height: auto; border-radius: 22px; border: 1px solid var(--border); scroll-snap-align: start; box-shadow: 0 6px 24px rgba(14,26,18,.08); }
+  /* Wide screens: every screenshot visible, three to a row. */
+  .shots { display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; margin: 40px 0 8px; }
+  .shots img { width:100%; height:auto; border-radius: 22px; border: 1px solid var(--border); box-shadow: 0 6px 24px rgba(14,26,18,.08); }
+  /* Phones: a swipeable row, the next screenshot peeking in so it's clear there's more. */
+  @media (max-width: 640px) {
+    .shots { display:flex; gap:12px; overflow-x:auto; margin: 32px -24px 8px; padding: 4px 24px 12px; scroll-snap-type: x mandatory; scroll-padding: 0 24px; }
+    .shots img { flex: 0 0 68%; width:68%; scroll-snap-align: start; border-radius: 18px; }
+  }
   h2.section { font-size: 24px; margin: 48px 0 12px; }
   details { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin: 10px 0; }
   summary { cursor: pointer; font-weight: 600; }
