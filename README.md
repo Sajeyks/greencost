@@ -15,6 +15,11 @@ An open-source experiment. GreenCost adds up every fee and Fuliza charge on your
   <a href="https://github.com/Sajeyks/greencost/releases">All releases</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/Sajeyks/greencost/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FSajeyks%2Fgreencost%2Fstats%2Fdownloads.json" alt="Downloads"></a>
+  <a href="https://github.com/Sajeyks/greencost/releases/latest"><img src="https://img.shields.io/github/v/release/Sajeyks/greencost?color=2CB34A&label=latest" alt="Latest release"></a>
+</p>
+
 <p align="center"><sub>Every release is scanned on VirusTotal: the report link is at the bottom of each <a href="https://github.com/Sajeyks/greencost/releases/latest">release's notes</a>. <a href="#check-it-yourself">How to check your download</a>.</sub></p>
 
 <p align="center">
@@ -78,6 +83,15 @@ Yes. Download your M-Pesa statement as a PDF and import it from Settings. Transa
 
 **Why don't the numbers match my M-Pesa balance?**
 GreenCost counts fees and money sent, not your balance. If messages were deleted, the Timeline points out the stretches where records are missing.
+
+## Share it
+
+Curious what M-Pesa costs your friends? Send them GreenCost:
+[WhatsApp](https://wa.me/?text=Is%20M-Pesa%20a%20big%20hidden%20cost%3F%20GreenCost%20adds%20up%20every%20fee%20in%20your%20M-Pesa%20messages%2C%20on%20your%20phone.%20Free%20and%20open%20source.%20https%3A%2F%2Fsajeyks.github.io%2Fgreencost%2F) ·
+[X](https://x.com/intent/post?text=Is%20M-Pesa%20a%20big%20hidden%20cost%3F%20GreenCost%20adds%20up%20every%20fee%20in%20your%20M-Pesa%20messages%2C%20on%20your%20phone.%20Free%20and%20open%20source.&url=https%3A%2F%2Fsajeyks.github.io%2Fgreencost%2F) ·
+[Facebook](https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fsajeyks.github.io%2Fgreencost%2F) ·
+[Telegram](https://t.me/share/url?url=https%3A%2F%2Fsajeyks.github.io%2Fgreencost%2F&text=Is%20M-Pesa%20a%20big%20hidden%20cost%3F%20GreenCost%20adds%20up%20every%20fee%20in%20your%20M-Pesa%20messages%2C%20on%20your%20phone.) ·
+[LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fsajeyks.github.io%2Fgreencost%2F)
 
 ## Follow
 

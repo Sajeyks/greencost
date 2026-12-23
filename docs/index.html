@@ -49,7 +49,8 @@
   details p { margin: 10px 0 0; color: var(--text2); font-size: 16px; }
   ul.plain { padding-left: 20px; } ul.plain li { margin: 6px 0; }
   .follow { display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px; }
-  .follow a { display:inline-flex; align-items:center; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); text-decoration:none; font-weight:600; color: var(--ink); }
+  .share button { font: inherit; cursor: pointer; }
+  .follow a, .follow button { display:inline-flex; align-items:center; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); text-decoration:none; font-weight:600; color: var(--ink); }
   footer { margin-top: 48px; border-top: 1px solid var(--border); padding-top: 20px; }
   .protect{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap}
   .protect figure{flex:1 1 200px;margin:0;max-width:280px}
@@ -76,12 +77,25 @@
     Download for Android
   </a>
   <p class="small">Free and open source. Android 8 or newer. The app updates itself from GitHub releases.</p>
+  <p class="small" id="downloads" hidden></p>
   <p class="small" id="verify">Every release is scanned on VirusTotal. <a href="https://github.com/Sajeyks/greencost/releases/latest">See the latest release</a>.</p>
   <script>
-    // Show the current APK's fingerprint and its VirusTotal report, straight from GitHub.
-    fetch("https://api.github.com/repos/Sajeyks/greencost/releases/latest")
+    // Straight from GitHub: how often the APK was downloaded, and the current release's
+    // fingerprint with its VirusTotal report.
+    fetch("https://api.github.com/repos/Sajeyks/greencost/releases?per_page=100")
       .then(r => r.ok ? r.json() : Promise.reject())
-      .then(rel => {
+      .then(releases => {
+        const published = releases.filter(r => !r.draft && !r.prerelease);
+        const apks = published.flatMap(r => r.assets || []).filter(a => a.name === "greencost.apk");
+        const total = apks.reduce((n, a) => n + (a.download_count || 0), 0);
+        if (total > 0) {
+          const d = document.getElementById("downloads");
+          d.textContent = total.toLocaleString("en-US") + " downloads so far";
+          d.title = "Every time the APK was downloaded from GitHub, app updates included";
+          d.hidden = false;
+        }
+        const rel = published[0];
+        if (!rel) return;
         const apk = (rel.assets || []).find(a => a.name === "greencost.apk");
         const sha = apk && apk.digest && apk.digest.startsWith("sha256:") ? apk.digest.slice(7) : null;
         if (!sha) return;
@@ -146,6 +160,44 @@
   <details><summary>My older messages are gone. Can it still count them?</summary><p>Yes. Download your M-Pesa statement as a PDF and import it from Settings. Anything already counted from SMS is recognised and skipped.</p></details>
   <details><summary>How can I check the app is safe?</summary><p>Every <a href="https://github.com/Sajeyks/greencost/releases">release</a> lists the SHA-256 fingerprint of its APK and a link to its <a href="https://www.virustotal.com">VirusTotal</a> report, where dozens of antivirus engines scan it. You can also upload the file you downloaded to VirusTotal yourself and check that the SHA-256 matches the one on the release page. If VirusTotal says it's an archive with several files inside, that's normal for an APK: upload it anyway.</p></details>
   <details><summary>Does it cost anything?</summary><p>No. GreenCost is free and open source, with no ads.</p></details>
+
+  <h2 class="section">Share it</h2>
+  <p>Curious what M-Pesa costs your friends? Send them GreenCost.</p>
+  <div class="follow share" id="share">
+    <a id="share-whatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a>
+    <a id="share-x" href="#" target="_blank" rel="noopener">X</a>
+    <a id="share-facebook" href="#" target="_blank" rel="noopener">Facebook</a>
+    <a id="share-telegram" href="#" target="_blank" rel="noopener">Telegram</a>
+    <a id="share-linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
+    <button type="button" id="share-copy">Copy link</button>
+    <button type="button" id="share-more" hidden>More…</button>
+  </div>
+  <script>
+    (() => {
+      const url = "https://sajeyks.github.io/greencost/";
+      const text = "Is M-Pesa a big hidden cost? GreenCost adds up every fee in your M-Pesa messages, on your phone. Free and open source.";
+      const e = encodeURIComponent;
+      const links = {
+        whatsapp: "https://wa.me/?text=" + e(text + " " + url),
+        x: "https://x.com/intent/post?text=" + e(text) + "&url=" + e(url),
+        facebook: "https://www.facebook.com/sharer/sharer.php?u=" + e(url),
+        telegram: "https://t.me/share/url?url=" + e(url) + "&text=" + e(text),
+        linkedin: "https://www.linkedin.com/sharing/share-offsite/?url=" + e(url),
+      };
+      for (const [k, v] of Object.entries(links)) document.getElementById("share-" + k).href = v;
+      const copy = document.getElementById("share-copy");
+      copy.onclick = () => navigator.clipboard.writeText(url).then(() => {
+        copy.textContent = "Link copied";
+        setTimeout(() => (copy.textContent = "Copy link"), 2000);
+      });
+      // Phones: the system share sheet, with every app the person has.
+      const more = document.getElementById("share-more");
+      if (navigator.share) {
+        more.hidden = false;
+        more.onclick = () => navigator.share({ title: "GreenCost", text, url }).catch(() => {});
+      }
+    })();
+  </script>
 
   <h2 class="section">Follow the developer</h2>
   <div class="follow">

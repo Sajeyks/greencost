@@ -1,0 +1,39 @@
+name: Download count
+
+# Once a day, adds up how often greencost.apk was downloaded across every release and
+# writes it to downloads.json on the "stats" branch, which the README badge reads.
+# It doesn't count update.json, which installed apps fetch on every update check.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Count APK downloads
+        run: |
+          total=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft | not) | .assets[] | select(.name == "greencost.apk") | .download_count' \
+            | awk '{ s += $1 } END { print s + 0 }')
+          echo "APK downloads: $total"
+          mkdir out
+          python3 -c "import json,sys; n=int(sys.argv[1]); json.dump({'schemaVersion':1,'label':'downloads','message':f'{n:,}','color':'2CB34A'}, open('out/downloads.json','w'))" "$total"
+          cat out/downloads.json
+
+      - name: Publish to the stats branch
+        working-directory: out
+        run: |
+          # A single commit each time, so the branch never grows.
+          git init -q -b stats
+          git add downloads.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Download count"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" stats
