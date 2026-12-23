@@ -52,7 +52,7 @@ object ShareCards {
                 val priciest = r.priciestPer1000
                 card(
                     headline = Masked(Format.per1000(s.feePer1000)),
-                    sub = Masked("of every KSh 1,000 I sent $since went to M-Pesa fees."),
+                    sub = Masked("of every KSh 1,000 I sent $since went to M-Pesa fees. That's ${Format.per1000AsPercent(s.feePer1000)}."),
                     stats = listOfNotNull(
                         priciest?.per1000?.let { CardStat(Masked(Format.per1000(it)), "per 1,000 on ${habit(priciest.category)}") },
                         CardStat(Masked(Format.kshCompact(s.moneyOut), Format.count(s.transactionCount)), "moved out", "transactions"),
@@ -165,7 +165,7 @@ object ShareCards {
     internal fun heights(values: List<Money>): List<Float> = normalise(values.map { it.cents.toFloat() })
 
     /** fee per 1,000 → the share of money sent, e.g. 14.2 → "1.4%". */
-    private fun ratioHeadline(per1000: Double?): String = per1000?.let { Format.percentPrecise(it / 1000) } ?: "–"
+    private fun ratioHeadline(per1000: Double?): String = Format.per1000AsPercent(per1000)
 
     private fun yearSpan(from: Int, to: Int) = if (from == to) "$from" else "$from–$to"
 

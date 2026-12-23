@@ -18,5 +18,11 @@ class FormatTest {
         assertEquals("KSh 31,200", Format.kshCompact(Money.ofShillings(31_200)))
     }
     @Test fun percent() = assertEquals("46%", Format.percent(0.458))
+    @Test fun per1000AsPercent() {
+        assertEquals("0.33%", Format.per1000AsPercent(3.26))
+        assertEquals("0.5%", Format.per1000AsPercent(5.0))
+        assertEquals("1.7%", Format.per1000AsPercent(17.19))
+        assertEquals("–", Format.per1000AsPercent(null))
+    }
     @Test fun weekday() = assertEquals("Wed 24 Dec 2025", Format.weekdayDate(LocalDate.of(2025, 12, 24)))
 }

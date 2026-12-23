@@ -101,12 +101,14 @@ internal fun FeesHero(d: Dashboard) {
 internal fun RatioTiles(d: Dashboard) {
     val c = GcTheme.colors
     val s = d.summary
-    val note = when {
-        d.range == DashboardRange.ALL || s.feePer1000 == null || d.allTimeFeePer1000 == null -> "fees ÷ money out × 1,000"
+    val share = s.feePer1000?.let { "${Format.per1000AsPercent(it)} of what you sent" }
+    val comparison = when {
+        d.range == DashboardRange.ALL || s.feePer1000 == null || d.allTimeFeePer1000 == null -> null
         s.feePer1000!! > d.allTimeFeePer1000!! * 1.05 -> "Above your usual ${Format.per1000(d.allTimeFeePer1000)}"
         s.feePer1000!! < d.allTimeFeePer1000!! * 0.95 -> "Below your usual ${Format.per1000(d.allTimeFeePer1000)}"
         else -> "About your usual"
     }
+    val note = listOfNotNull(share, comparison).joinToString("\n").ifEmpty { "fees ÷ money out × 1,000" }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         GcStatTile("Fee per KSh 1,000 sent", Format.per1000(s.feePer1000), Modifier.weight(1f), supporting = note, valueColor = c.feeText)
         GcStatTile("Money moved out", Format.kshCompact(s.moneyOut), Modifier.weight(1f), supporting = "${Format.count(s.transactionCount)} transactions")

@@ -35,7 +35,7 @@ internal fun ColumnScope.Per1000Story(r: WrappedReport, s: StoryStyle) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Lead("For every **KSh 1,000** you moved out,", s.text2, Modifier)
         BigText(Format.per1000(per1000), s.accent)
-        Lead("went to fees.", s.text2)
+        Lead("went to fees. That's **${Format.per1000AsPercent(per1000)}** of it.", s.text2)
     }
     // Sized to leave room for the rest of the story on a phone screen without scrolling.
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -56,7 +56,7 @@ internal fun ColumnScope.Per1000Story(r: WrappedReport, s: StoryStyle) {
         ValueRow("Total fees", Format.ksh(r.summary.totalFees), s.text2, s.accent)
         r.priciestPer1000?.takeIf { r.categories.size > 1 }?.let { top ->
             Text(
-                bold("${CategoryText.habit(top.category)} cost the most, at **${Format.per1000(top.per1000)} per KSh 1,000**.", s.text),
+                bold("${CategoryText.habit(top.category)} cost the most, at **${Format.per1000(top.per1000)} per KSh 1,000** (${Format.per1000AsPercent(top.per1000)}).", s.text),
                 style = smallStyle,
                 color = s.text2,
             )

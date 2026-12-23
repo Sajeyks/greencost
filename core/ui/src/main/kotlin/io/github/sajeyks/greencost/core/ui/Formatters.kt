@@ -16,6 +16,7 @@ object Format {
     private val cents = DecimalFormat("#,##0.00", symbols).apply { roundingMode = RoundingMode.HALF_UP }
     private val count = DecimalFormat("#,##0", symbols)
     private val oneDecimal = DecimalFormat("0.#", symbols)
+    private val twoDecimals = DecimalFormat("0.0#", symbols).apply { roundingMode = RoundingMode.HALF_UP }
     private val percent = DecimalFormat("0", symbols).apply { roundingMode = RoundingMode.HALF_UP }
     private val weekdayDayMonthYear = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.US)
     private val weekdayDayMonth = DateTimeFormatter.ofPattern("EEE d MMM", Locale.US)
@@ -48,13 +49,20 @@ object Format {
     /** Fee per KSh 1,000, e.g. "KSh 12.60". */
     fun per1000(value: Double?): String = value?.let { "KSh ${cents.format(it)}" } ?: "–"
 
+    /**
+     * Fee per KSh 1,000 as a share of the money sent: 3.26 -> "0.33%", 17.19 -> "1.7%".
+     * A second reading beside the shillings, never instead of them: small percentages
+     * make fees look like nothing.
+     */
+    fun per1000AsPercent(value: Double?): String = value?.let {
+        val pct = it / 10
+        "${(if (pct < 1) twoDecimals else oneDecimal).format(pct)}%"
+    } ?: "–"
+
     fun count(n: Int): String = count.format(n)
 
     /** 0.46 -> "46%". */
     fun percent(share: Double): String = "${percent.format(share * 100)}%"
-
-    /** 0.0142 -> "1.4%". For small shares where whole percents would all read "1%". */
-    fun percentPrecise(share: Double): String = "${oneDecimal.format(share * 100)}%"
 
     /** "Wed 24 Dec 2025", or "Wed 24 Dec" when the year is already clear. */
     fun weekdayDate(date: LocalDate, withYear: Boolean = true): String =
