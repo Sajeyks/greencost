@@ -13,6 +13,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,6 +108,12 @@ private fun StoryPlayer(report: WrappedReport, stories: List<WrappedStory>, onCl
     var held by remember { mutableStateOf(false) }
     var resumed by remember { mutableStateOf(true) }
     var sharing by remember { mutableStateOf(false) }
+    // Once the reader opens Share, they're choosing what to look at: stop moving on by ourselves.
+    var tookOver by rememberSaveable { mutableStateOf(false) }
+    // A finger on any button pauses the story, like a finger on the screen does,
+    // so the story can't change between pressing Share and letting go.
+    val buttons = remember { MutableInteractionSource() }
+    val buttonHeld by buttons.collectIsPressedAsState()
     val autoAdvance = rememberAutoAdvanceAllowed()
     val progress = remember { Animatable(0f) }
 
@@ -120,9 +129,9 @@ private fun StoryPlayer(report: WrappedReport, stories: List<WrappedStory>, onCl
     StatusBarIcons(lightBackground = style.isLight)
 
     LaunchedEffect(index) { progress.snapTo(0f) }
-    LaunchedEffect(index, held, sharing, resumed, autoAdvance) {
+    LaunchedEffect(index, held, buttonHeld, sharing, tookOver, resumed, autoAdvance) {
         // The last story waits for the reader; the others move on after STORY_MILLIS.
-        if (!autoAdvance || held || sharing || !resumed || index == stories.lastIndex) return@LaunchedEffect
+        if (!autoAdvance || held || buttonHeld || sharing || tookOver || !resumed || index == stories.lastIndex) return@LaunchedEffect
         val remaining = ((1f - progress.value) * STORY_MILLIS).toInt()
         progress.animateTo(1f, tween(remaining, easing = LinearEasing))
         go(index + 1)
@@ -155,7 +164,7 @@ private fun StoryPlayer(report: WrappedReport, stories: List<WrappedStory>, onCl
                     color = style.text,
                     modifier = Modifier.weight(1f),
                 )
-                RoundButton("Close", style.text, Color.Transparent, onClose) { CloseGlyph(style.text) }
+                RoundButton("Close", style.text, Color.Transparent, onClose, buttons) { CloseGlyph(style.text) }
             }
             AnimatedContent(
                 targetState = story,
@@ -186,16 +195,19 @@ private fun StoryPlayer(report: WrappedReport, stories: List<WrappedStory>, onCl
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (index > 0) {
-                    RoundButton("Previous story", style.text, style.roundButton, { go(index - 1) }) { Chevron(style.text, forward = false) }
+                    RoundButton("Previous story", style.text, style.roundButton, { go(index - 1) }, buttons) { Chevron(style.text, forward = false) }
                 }
                 Spacer(Modifier.weight(1f))
-                RoundButton("Share this story", style.text, style.roundButton, { sharing = true }) {
+                RoundButton("Share this story", style.text, style.roundButton, {
+                    tookOver = true
+                    sharing = true
+                }, buttons) {
                     Icon(GcIcons.Share, contentDescription = null, tint = style.text, modifier = Modifier.size(22.dp))
                 }
                 if (index == stories.lastIndex) {
-                    Pill("See all my numbers", style.pill, style.onPill, onClose)
+                    Pill("See all my numbers", style.pill, style.onPill, onClose, buttons)
                 } else {
-                    RoundButton("Next story", style.text, style.roundButton, { go(index + 1) }) { Chevron(style.text, forward = true) }
+                    RoundButton("Next story", style.text, style.roundButton, { go(index + 1) }, buttons) { Chevron(style.text, forward = true) }
                 }
             }
         }
@@ -233,26 +245,33 @@ private fun Segments(count: Int, index: Int, progress: Float, color: Color) {
 }
 
 @Composable
-private fun RoundButton(label: String, tint: Color, container: Color, onClick: () -> Unit, glyph: @Composable () -> Unit) {
+private fun RoundButton(
+    label: String,
+    tint: Color,
+    container: Color,
+    onClick: () -> Unit,
+    interactions: MutableInteractionSource,
+    glyph: @Composable () -> Unit,
+) {
     Box(
         Modifier
             .size(52.dp)
             .clip(CircleShape)
             .background(container)
             .semantics { contentDescription = label }
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(interactions, LocalIndication.current, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { glyph() }
 }
 
 @Composable
-private fun Pill(text: String, container: Color, content: Color, onClick: () -> Unit) {
+private fun Pill(text: String, container: Color, content: Color, onClick: () -> Unit, interactions: MutableInteractionSource) {
     Box(
         Modifier
             .height(52.dp)
             .clip(RoundedCornerShape(26.dp))
             .background(container)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(interactions, LocalIndication.current, role = Role.Button, onClick = onClick)
             .padding(horizontal = 22.dp),
         contentAlignment = Alignment.Center,
     ) { Text(text, style = GcTheme.type.button, color = content) }

@@ -93,28 +93,30 @@ private fun Tall(card: ShareCard, hide: Boolean, link: String, compact: Boolean)
 
 @Composable
 private fun Wide(card: ShareCard, hide: Boolean, link: String) {
+    // 400 x 225 card dp: the sentence takes whatever height is left, so the link always fits.
     Row(Modifier.fillMaxSize().padding(22.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-        Column(Modifier.weight(1.3f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Eyebrow(card.eyebrow, maxLines = 2)
+        Column(Modifier.weight(1.3f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Eyebrow(card.eyebrow, maxLines = 2, size = 12)
             Headline(card.headline.pick(hide), size = headlineSize(card.headline.pick(hide), 40))
-            Text(card.sub.pick(hide), style = body(13), color = White, maxLines = 4, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.weight(1f))
-            Text("Find out yours, free", style = body(11), color = White)
-            Text(link, style = mono(11), color = White)
+            Text(card.sub.pick(hide), style = body(13), color = White, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Column {
+                Text("Find out yours, free", style = body(11).copy(fontWeight = FontWeight.SemiBold), color = White, maxLines = 1)
+                Text(link, style = mono(11), color = White, maxLines = 1)
+            }
         }
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             card.stats.take(2).forEach { StatTile(it, hide, Modifier.fillMaxWidth(), compact = true) }
             Spacer(Modifier.weight(1f))
-            Qr(link, 52.dp, Modifier.align(Alignment.End))
+            Qr(link, 44.dp, Modifier.align(Alignment.End))
         }
     }
 }
 
 @Composable
-private fun Eyebrow(text: String, maxLines: Int = 1) {
+private fun Eyebrow(text: String, maxLines: Int = 1, size: Int = 14) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         LogoMark(size = 22.dp, coin = White, slice = White.copy(alpha = 0.7f), tile = null)
-        Text(text, style = TextStyle(fontFamily = GcFonts.Display, fontWeight = FontWeight.Bold, fontSize = 14.sp), color = White, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+        Text(text, style = TextStyle(fontFamily = GcFonts.Display, fontWeight = FontWeight.Bold, fontSize = size.sp), color = White, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -147,9 +149,9 @@ private fun ColumnScope.Stats(stats: List<CardStat>, hide: Boolean) {
 
 @Composable
 private fun StatTile(stat: CardStat, hide: Boolean, modifier: Modifier, compact: Boolean = false) {
-    Column(modifier.clip(RoundedCornerShape(12.dp)).background(Tile).padding(horizontal = 12.dp, vertical = if (compact) 7.dp else 10.dp)) {
-        Text(stat.value.pick(hide), style = mono(if (compact) 15 else 18), color = White, maxLines = 1)
-        Text(stat.label(hide), style = body(if (compact) 11 else 12), color = White, maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis)
+    Column(modifier.clip(RoundedCornerShape(12.dp)).background(Tile).padding(horizontal = 12.dp, vertical = if (compact) 6.dp else 10.dp)) {
+        Text(stat.value.pick(hide), style = mono(if (compact) 14 else 18), color = White, maxLines = 1)
+        Text(stat.label(hide), style = body(if (compact) 11 else 12), color = White, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
