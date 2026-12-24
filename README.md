@@ -59,8 +59,17 @@ Full details: [privacy policy](https://sajeyks.github.io/greencost/privacy.html)
 
 1. On your Android phone (Android 8 or newer), tap **[Download for Android](https://github.com/Sajeyks/greencost/releases/latest/download/greencost.apk)**.
 2. Open `greencost.apk`. If Android asks, allow installs from your browser.
-3. If Google Play Protect says *App scan recommended*, tap **Scan app**. A few seconds later it says *This app looks safe*; tap **Install**. (If your phone shows a stronger warning, tap **More details › Install anyway**.) Play Protect checks every app from outside the Play Store that reads SMS, because scam apps abuse that permission. GreenCost reads only MPESA messages and keeps everything on your phone; the code is all here to check.
+3. If Google Play Protect says *App scan recommended*, tap **Scan app**. A few seconds later it says *This app looks safe*; tap **Install**. Play Protect checks every app from outside the Play Store that reads SMS, because scam apps abuse that permission. GreenCost reads only MPESA messages and keeps everything on your phone; the code is all here to check.
 4. Open GreenCost and allow SMS access. Your numbers are ready in under a minute.
+
+**If it says "App blocked to protect your device" with only an OK button:** in Kenya and some other countries, Android blocks any app that reads SMS when it's installed from a browser, WhatsApp or a files app, and scanning doesn't help. To install anyway, pause Play Protect for a minute:
+
+1. Tap **OK**, open the **Play Store**, tap your profile picture, then **Play Protect**.
+2. Tap the settings gear and turn off **Scan apps with Play Protect**.
+3. Open `greencost.apk` again and install it.
+4. Turn **Scan apps with Play Protect** back on. GreenCost stays installed.
+
+Only do this for an app you've decided to trust, and switch scanning back on straight away.
 
 GreenCost updates itself: when a new release is out, it offers to install it.
 

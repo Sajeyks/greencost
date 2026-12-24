@@ -140,17 +140,32 @@
   <ol>
     <li>Tap <strong>Download for Android</strong> and open <code>greencost.apk</code>.</li>
     <li>If Android asks, allow installs from your browser or files app.</li>
-    <li>If Google Play Protect says <strong>App scan recommended</strong>, tap <strong>Scan app</strong>. After a few seconds it says <strong>This app looks safe</strong>; tap <strong>Install</strong>. More on this below.</li>
+    <li>If Google Play Protect says <strong>App scan recommended</strong>, tap <strong>Scan app</strong>. After a few seconds it says <strong>This app looks safe</strong>; tap <strong>Install</strong>.</li>
+    <li>If it says <strong>App blocked to protect your device</strong> with only an OK button, follow <a href="#blocked">the steps below</a>.</li>
     <li>Open GreenCost and allow SMS access when it asks. That's it.</li>
   </ol>
 
   <div class="card" id="warning" style="margin-top:20px">
     <h2>Why does Play Protect step in?</h2>
-    <p>Android shows its strongest warning for any app that is installed from outside the Play Store <em>and</em> reads SMS, because scam apps abuse that permission. GreenCost needs SMS access to read your M-Pesa messages, so it gets a check too. It isn't on the Play Store yet, so Google hasn't seen it before. Tap <strong>Scan app</strong>: Google checks the app and comes back with <strong>This app looks safe</strong>. If your phone shows a stronger warning instead, tap <strong>More details</strong>, then <strong>Install anyway</strong>.</p>
+    <p>Android shows its strongest warning for any app that is installed from outside the Play Store <em>and</em> reads SMS, because scam apps abuse that permission. GreenCost needs SMS access to read your M-Pesa messages, so it gets a check too. It isn't on the Play Store yet, so Google hasn't seen it before. Which warning you get depends on your phone and country.</p>
     <p style="margin-top:10px">What GreenCost actually does with that access: it reads only messages from MPESA, keeps everything on your phone, and has no server to send anything to. Every line of code is <a href="https://github.com/Sajeyks/greencost">public on GitHub</a>, and every release is built from it there. If you'd rather not install it, that's a fair choice.</p>
     <div class="protect">
       <figure><img src="screenshots/protect-scan.png" alt="Google Play Protect: App scan recommended, with Scan app and Don't install app buttons" loading="lazy"><figcaption>1. Tap <strong>Scan app</strong></figcaption></figure>
       <figure><img src="screenshots/protect-safe.png" alt="Google Play Protect: This app looks safe, with an Install button" loading="lazy"><figcaption>2. Tap <strong>Install</strong></figcaption></figure>
+    </div>
+
+    <h3 id="blocked" style="margin-top:22px">If it says “App blocked to protect your device”</h3>
+    <p>In Kenya and some other countries, Android goes further: it blocks any app that reads SMS when it's installed from a browser, WhatsApp or a files app, and offers only <strong>OK</strong>. Scanning doesn't change that. To install GreenCost anyway, pause Play Protect for a minute:</p>
+    <ol>
+      <li>Tap <strong>OK</strong>.</li>
+      <li>Open the <strong>Play Store</strong>, tap your profile picture (top right), then <strong>Play Protect</strong>.</li>
+      <li>Tap the settings gear (top right) and turn off <strong>Scan apps with Play Protect</strong>.</li>
+      <li>Open <code>greencost.apk</code> again and tap <strong>Install</strong>.</li>
+      <li>Go back to Play Protect settings and turn <strong>Scan apps with Play Protect</strong> on again. GreenCost stays installed.</li>
+    </ol>
+    <p>Only do this for an app you've decided to trust, and switch scanning back on straight away. If you'd rather not, waiting for GreenCost to reach the Play Store is a fair choice.</p>
+    <div class="protect">
+      <figure><img src="screenshots/protect-blocked.png" alt="Google Play Protect: App blocked to protect your device. This app can request access to sensitive data. Only an OK button." loading="lazy"><figcaption>The stricter block: only an OK button</figcaption></figure>
     </div>
   </div>
 
