@@ -138,34 +138,23 @@
 
   <h2 class="section">Installing</h2>
   <ol>
-    <li>Tap <strong>Download for Android</strong> and open <code>greencost.apk</code>.</li>
-    <li>If Android asks, allow installs from your browser or files app.</li>
-    <li>If Google Play Protect says <strong>App scan recommended</strong>, tap <strong>Scan app</strong>. After a few seconds it says <strong>This app looks safe</strong>; tap <strong>Install</strong>.</li>
-    <li>If it says <strong>App blocked to protect your device</strong> with only an OK button, follow <a href="#blocked">the steps below</a>.</li>
-    <li>Open GreenCost and allow SMS access when it asks. That's it.</li>
+    <li>Tap <strong>Download for Android</strong> and open <code>greencost.apk</code>. If Android asks, allow installs from your browser or files app.</li>
+    <li>If Play Protect says <strong>App blocked to protect your device</strong>, see <a href="#blocked">below</a>.</li>
+    <li>Open GreenCost and allow SMS access.</li>
   </ol>
 
-  <div class="card" id="warning" style="margin-top:20px">
-    <h2>Why does Play Protect step in?</h2>
-    <p>Android shows its strongest warning for any app that is installed from outside the Play Store <em>and</em> reads SMS, because scam apps abuse that permission. GreenCost needs SMS access to read your M-Pesa messages, so it gets a check too. It isn't on the Play Store yet, so Google hasn't seen it before. Which warning you get depends on your phone and country.</p>
-    <p style="margin-top:10px">What GreenCost actually does with that access: it reads only messages from MPESA, keeps everything on your phone, and has no server to send anything to. Every line of code is <a href="https://github.com/Sajeyks/greencost">public on GitHub</a>, and every release is built from it there. If you'd rather not install it, that's a fair choice.</p>
-    <div class="protect">
-      <figure><img src="screenshots/protect-scan.png" alt="Google Play Protect: App scan recommended, with Scan app and Don't install app buttons" loading="lazy"><figcaption>1. Tap <strong>Scan app</strong></figcaption></figure>
-      <figure><img src="screenshots/protect-safe.png" alt="Google Play Protect: This app looks safe, with an Install button" loading="lazy"><figcaption>2. Tap <strong>Install</strong></figcaption></figure>
-    </div>
-
-    <h3 id="blocked" style="margin-top:22px">If it says “App blocked to protect your device”</h3>
-    <p>In Kenya and some other countries, Android goes further: it blocks any app that reads SMS when it's installed from a browser, WhatsApp or a files app, and offers only <strong>OK</strong>. Scanning doesn't change that. To install GreenCost anyway, pause Play Protect for a minute:</p>
+  <div class="card" id="blocked" style="margin-top:20px">
+    <h2>“App blocked to protect your device”</h2>
+    <p>In Kenya, Android blocks any app that reads SMS when it's installed from outside the Play Store, because scam apps abuse that permission. GreenCost needs it to read your M-Pesa messages. To install, pause Play Protect for a minute:</p>
     <ol>
-      <li>Tap <strong>OK</strong>.</li>
-      <li>Open the <strong>Play Store</strong>, tap your profile picture (top right), then <strong>Play Protect</strong>.</li>
-      <li>Tap the settings gear (top right) and turn off <strong>Scan apps with Play Protect</strong>.</li>
-      <li>Open <code>greencost.apk</code> again and tap <strong>Install</strong>.</li>
-      <li>Go back to Play Protect settings and turn <strong>Scan apps with Play Protect</strong> on again. GreenCost stays installed.</li>
+      <li>Tap <strong>OK</strong>. In the <strong>Play Store</strong>, tap your profile picture › <strong>Play Protect</strong> › settings gear.</li>
+      <li>Turn off <strong>Scan apps with Play Protect</strong>.</li>
+      <li>Open <code>greencost.apk</code> again and install it.</li>
+      <li>Turn scanning back on. GreenCost stays installed.</li>
     </ol>
-    <p>Only do this for an app you've decided to trust, and switch scanning back on straight away. If you'd rather not, waiting for GreenCost to reach the Play Store is a fair choice.</p>
+    <p>GreenCost reads only MPESA messages, keeps everything on your phone and has no server. The code is <a href="https://github.com/Sajeyks/greencost">public on GitHub</a>. If you'd rather not pause Play Protect, that's a fair choice.</p>
     <div class="protect">
-      <figure><img src="screenshots/protect-blocked.png" alt="Google Play Protect: App blocked to protect your device. This app can request access to sensitive data. Only an OK button." loading="lazy"><figcaption>The stricter block: only an OK button</figcaption></figure>
+      <figure><img src="screenshots/protect-blocked.png" alt="Google Play Protect: App blocked to protect your device. This app can request access to sensitive data. Only an OK button." loading="lazy"></figure>
     </div>
   </div>
 
@@ -173,7 +162,7 @@
   <details><summary>Is it safe to give it SMS access?</summary><p>GreenCost only reads messages from MPESA, keeps everything on your phone and has no server to send anything to. All the code is public on GitHub.</p></details>
   <details><summary>Why isn't it on the Play Store?</summary><p>It's distributed straight from GitHub for now. Every release is built from the public code and signed with the same key, and the app checks both before it updates.</p></details>
   <details><summary>My older messages are gone. Can it still count them?</summary><p>Yes. Download your M-Pesa statement as a PDF and import it from Settings. Anything already counted from SMS is recognised and skipped.</p></details>
-  <details><summary>How can I check the app is safe?</summary><p>Every <a href="https://github.com/Sajeyks/greencost/releases">release</a> lists the SHA-256 fingerprint of its APK and a link to its <a href="https://www.virustotal.com">VirusTotal</a> report, where dozens of antivirus engines scan it. You can also upload the file you downloaded to VirusTotal yourself and check that the SHA-256 matches the one on the release page. If VirusTotal says it's an archive with several files inside, that's normal for an APK: upload it anyway.</p></details>
+  <details><summary>How can I check the app is safe?</summary><p>Each <a href="https://github.com/Sajeyks/greencost/releases">release</a> lists its APK's SHA-256 and a <a href="https://www.virustotal.com">VirusTotal</a> report from dozens of antivirus engines. To check your own download, upload it to VirusTotal and compare the SHA-256 (if it warns the file is an archive, upload anyway: an APK is one).</p></details>
   <details><summary>Does it cost anything?</summary><p>No. GreenCost is free and open source, with no ads.</p></details>
 
   <h2 class="section">Share it</h2>
