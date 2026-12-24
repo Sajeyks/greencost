@@ -6,32 +6,43 @@ import org.junit.Test
 
 class ReleaseTest {
     private val sha = "a".repeat(64)
-    private val release = updateJson.decodeFromString(
-        GitHubRelease.serializer(),
+    private val config = UpdateConfig(enabled = true, owner = "Sajeyks", repo = "greencost", installedVersionCode = 12, installedVersionName = "0.1.2")
+
+    // As the release workflow writes it.
+    private val manifest = updateJson.decodeFromString(
+        UpdateManifest.serializer(),
         """
-        {"tag_name":"v1.3.0","name":"1.3.0","html_url":"https://github.com/Sajeyks/greencost/releases/tag/v1.3.0",
-         "draft":false,"prerelease":false,"extra":1,
-         "body":"## What's new\n- Reads **Pochi** fees\n- Import PDF statements\nThanks!",
-         "assets":[{"name":"greencost.apk","browser_download_url":"https://x/greencost.apk","size":6400000},
-                   {"name":"update.json","browser_download_url":"https://x/update.json","size":120}]}
+        {"versionCode":104,"versionName":"0.1.4","tag":"v0.1.4","apk":"greencost.apk","sha256":"$sha",
+         "minSdk":26,"apkSize":9100000,"notes":["Reads Pochi fees","Import PDF statements"],"extra":1}
         """.trimIndent(),
     )
-    private val manifest = UpdateManifest(versionCode = 13, versionName = "1.3.0", apk = "greencost.apk", sha256 = sha)
 
     @Test fun `newer release becomes an update`() {
-        val u = pickUpdate(release, manifest, installedCode = 12, sdk = 34)!!
-        assertEquals("https://x/greencost.apk", u.apkUrl)
+        val u = pickUpdate(manifest, config, sdk = 34)!!
+        assertEquals("https://github.com/Sajeyks/greencost/releases/download/v0.1.4/greencost.apk", u.apkUrl)
+        assertEquals("https://github.com/Sajeyks/greencost/releases/tag/v0.1.4", u.pageUrl)
         assertEquals(listOf("Reads Pochi fees", "Import PDF statements"), u.notes)
+        assertEquals(9_100_000L, u.apkSize)
+    }
+
+    @Test fun `manifests from older releases still work`() {
+        // v0.1.0 to v0.1.3 wrote no tag, notes or size.
+        val old = updateJson.decodeFromString(
+            UpdateManifest.serializer(),
+            """{"versionCode":103,"versionName":"0.1.3","apk":"greencost.apk","sha256":"$sha","minSdk":26}""",
+        )
+        val u = pickUpdate(old, config, sdk = 34)!!
+        assertEquals("https://github.com/Sajeyks/greencost/releases/download/v0.1.3/greencost.apk", u.apkUrl)
+        assertEquals(emptyList<String>(), u.notes)
     }
 
     @Test fun `same or older version is ignored`() {
-        assertNull(pickUpdate(release, manifest, installedCode = 13, sdk = 34))
+        assertNull(pickUpdate(manifest, config.copy(installedVersionCode = 104), sdk = 34))
     }
 
-    @Test fun `pre-releases, bad checksums and missing assets are ignored`() {
-        assertNull(pickUpdate(release.copy(prerelease = true), manifest, 1, 34))
-        assertNull(pickUpdate(release, manifest.copy(sha256 = "nothex"), 1, 34))
-        assertNull(pickUpdate(release, manifest.copy(apk = "other.apk"), 1, 34))
-        assertNull(pickUpdate(release, manifest.copy(minSdk = 40), 1, 34))
+    @Test fun `bad checksums, odd file names and newer Android requirements are ignored`() {
+        assertNull(pickUpdate(manifest.copy(sha256 = "nothex"), config, 34))
+        assertNull(pickUpdate(manifest.copy(apk = "../other.apk"), config, 34))
+        assertNull(pickUpdate(manifest.copy(minSdk = 40), config, 34))
     }
 }

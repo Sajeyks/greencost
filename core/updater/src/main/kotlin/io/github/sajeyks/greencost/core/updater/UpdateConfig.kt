@@ -9,6 +9,14 @@ data class UpdateConfig(
     val installedVersionCode: Int,
     val installedVersionName: String,
 ) {
-    val latestReleaseApi: String get() = "https://api.github.com/repos/$owner/$repo/releases/latest"
+    /**
+     * The newest release's update.json, from GitHub's download servers. Deliberately not the
+     * GitHub API: that allows 60 requests an hour per internet address, and mobile networks
+     * share one address between many people, so the API often refuses phones.
+     */
+    val latestManifest: String get() = "https://github.com/$owner/$repo/releases/latest/download/update.json"
     val releasesPage: String get() = "https://github.com/$owner/$repo/releases"
+
+    fun releasePage(tag: String): String = "$releasesPage/tag/$tag"
+    fun assetUrl(tag: String, file: String): String = "$releasesPage/download/$tag/$file"
 }

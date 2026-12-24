@@ -59,17 +59,14 @@ class Updater @Inject constructor(
         val result = runCatching {
             withContext(Dispatchers.IO) {
                 // 404: the repository has no releases yet, which is "up to date", not an error.
-                val body = get(config.latestReleaseApi) ?: return@withContext null
-                val release = updateJson.decodeFromString(GitHubRelease.serializer(), body)
-                val manifestAsset = release.assets.firstOrNull { it.name == MANIFEST } ?: return@withContext null
-                val manifest = updateJson.decodeFromString(UpdateManifest.serializer(), get(manifestAsset.url) ?: return@withContext null)
-                pickUpdate(release, manifest, config.installedVersionCode, Build.VERSION.SDK_INT)
+                val body = get(config.latestManifest) ?: return@withContext null
+                pickUpdate(updateJson.decodeFromString(UpdateManifest.serializer(), body), config, Build.VERSION.SDK_INT)
             }
         }
         preferences.setLastUpdateCheckMillis(System.currentTimeMillis())
         _state.value = result.fold(
             onSuccess = { it?.let(UpdateState::Available) ?: UpdateState.UpToDate },
-            onFailure = { UpdateState.Failed("Couldn't reach GitHub. Check your connection and try again.", null) },
+            onFailure = { UpdateState.Failed(checkFailure(it), null) },
         )
         return _state.value
     }
@@ -168,19 +165,26 @@ class Updater @Inject constructor(
         connectTimeout = 15_000
         readTimeout = 30_000
         instanceFollowRedirects = true
-        setRequestProperty("Accept", "application/vnd.github+json")
         setRequestProperty("User-Agent", "GreenCost-Android")
     }
 
     /** The body, or null for 404. Other failures throw. */
     private fun get(url: String): String? = open(url).let { c ->
         if (c.responseCode == HttpURLConnection.HTTP_NOT_FOUND) return null
-        check(c.responseCode in 200..299) { "HTTP ${c.responseCode}" }
+        if (c.responseCode !in 200..299) throw HttpStatusException(c.responseCode)
         c.inputStream.bufferedReader().use { it.readText() }
     }
 
+    private class HttpStatusException(val code: Int) : Exception("HTTP $code")
+
     private companion object {
-        const val MANIFEST = "update.json"
+        /** Says what actually went wrong, so "no connection" is only shown when that's true. */
+        fun checkFailure(e: Throwable): String = when {
+            e is HttpStatusException && (e.code == 403 || e.code == 429) -> "GitHub is busy right now. Try again in a little while."
+            e is HttpStatusException && e.code >= 500 -> "GitHub is having trouble right now. Try again later."
+            e is java.io.IOException -> "Couldn't reach GitHub. Check your connection and try again."
+            else -> "Couldn't read the latest release. Try again later, or update from the website."
+        }
 
         fun sha256(file: File): String = file.inputStream().use { input ->
             val digest = MessageDigest.getInstance("SHA-256")

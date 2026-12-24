@@ -68,15 +68,21 @@ jobs:
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs "$apk"
           cp "$apk" greencost.apk
           sha=$(sha256sum greencost.apk | cut -d' ' -f1)
-          cat > update.json <<JSON
-          {
-            "versionCode": ${{ steps.version.outputs.code }},
-            "versionName": "${{ steps.version.outputs.name }}",
-            "apk": "greencost.apk",
-            "sha256": "$sha",
-            "minSdk": 26
-          }
-          JSON
+          size=$(stat -c %s greencost.apk)
+          # The app reads only this file to update (never the rate-limited GitHub API), so it
+          # carries the release notes too: the "- " lines, without Markdown, at most six.
+          notes_src=".github/release-notes/$TAG.md"
+          [ -f "$notes_src" ] || { git tag -l --format='%(contents)' "$TAG" > tag-notes.md; notes_src=tag-notes.md; }
+          grep -E '^[[:space:]]*[-*+] ' "$notes_src" | sed -E 's/^[[:space:]]*[-*+] +//; s/\*\*|__|`//g' | head -6 > bullets.txt || true
+          jq -n \
+            --argjson code ${{ steps.version.outputs.code }} \
+            --arg name "${{ steps.version.outputs.name }}" \
+            --arg tag "$TAG" \
+            --arg sha "$sha" \
+            --argjson size "$size" \
+            --rawfile bullets bullets.txt \
+            '{versionCode: $code, versionName: $name, tag: $tag, apk: "greencost.apk", sha256: $sha,
+              minSdk: 26, apkSize: $size, notes: ($bullets | split("\n") | map(select(length > 0)))}' > update.json
           cat update.json
 
       - name: Release notes
