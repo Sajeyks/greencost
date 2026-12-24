@@ -104,3 +104,5 @@ GreenCost is an experiment, not a finished product, and may get things wrong. Fo
 [MIT](LICENSE). Fonts: Space Grotesk, Inter and JetBrains Mono, under the SIL Open Font License.
 
 GreenCost is an independent project, not affiliated with Safaricom or M-Pesa.
+
+Powered by [sajeykslabs](https://sajeykslabs.com)
