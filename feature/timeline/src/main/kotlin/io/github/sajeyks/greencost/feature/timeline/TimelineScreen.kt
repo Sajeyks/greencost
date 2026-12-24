@@ -3,6 +3,9 @@ package io.github.sajeyks.greencost.feature.timeline
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,6 +66,7 @@ internal fun TimelineScreen(
     viewModel: TimelineViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    Box(Modifier.fillMaxSize()) {
     GcScreen {
         when (val s = state) {
             TimelineUiState.Loading -> GcHeader("Timeline")
@@ -81,9 +85,33 @@ internal fun TimelineScreen(
                 YearTable(t)
                 Peaks(t, s.latestWrapped, onPlayWrapped, onPickYear)
                 if (s.gaps.isNotEmpty()) BalanceCheck(s.gaps, onAddStatement)
-                GapPrompt(t, onAddStatement)
+                // Room to scroll the last card clear of the floating button.
+                Spacer(Modifier.height(64.dp))
             }
         }
+    }
+    if (state is TimelineUiState.Ready) {
+        AddStatementButton(onAddStatement, Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(16.dp))
+    }
+    }
+}
+
+/** Always in reach: older years come from PDF statements. */
+@Composable
+private fun AddStatementButton(onClick: () -> Unit, modifier: Modifier) {
+    val c = GcTheme.colors
+    Row(
+        modifier
+            .shadow(6.dp, RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(28.dp))
+            .background(c.green)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 16.dp, end = 20.dp, top = 14.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(GcIcons.Plus, contentDescription = null, tint = c.onGreen, modifier = Modifier.size(20.dp))
+        Text("Add statement", style = GcTheme.type.button, color = c.onGreen)
     }
 }
 
@@ -226,31 +254,6 @@ private fun PeakRow(span: String, label: String, fees: String, moved: String?) {
         Text(label, style = GcTheme.type.bodySmall, color = c.text, modifier = Modifier.weight(1f))
         Text(fees, style = GcTheme.type.numberSmall, color = c.feeText)
         if (moved != null) Text(" · $moved", style = GcTheme.type.numberSmall, color = c.text2)
-    }
-}
-
-@Composable
-private fun GapPrompt(t: Timeline, onAddStatement: () -> Unit) {
-    val c = GcTheme.colors
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(GcDimens.radiusControl))
-            .background(c.tint)
-            .clickable(role = Role.Button, onClick = onAddStatement)
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(GcIcons.File, contentDescription = null, tint = c.greenText)
-        Column(Modifier.weight(1f)) {
-            Text(
-                "Fill the gap before ${Format.monthYear(t.firstDate)} by adding an M-Pesa PDF statement.",
-                style = GcTheme.type.bodySmall,
-                color = c.text,
-            )
-        }
-        Icon(GcIcons.Chevron, contentDescription = null, tint = c.greenText, modifier = Modifier.size(18.dp))
     }
 }
 

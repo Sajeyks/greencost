@@ -31,6 +31,10 @@ class UserDataRepository @Inject constructor(
     suspend fun setNotificationsNudgeDismissed(done: Boolean) {
         source.setNotificationsNudgeDismissed(done)
     }
+
+    suspend fun setStatementNudgeDismissed(done: Boolean) {
+        source.setStatementNudgeDismissed(done)
+    }
     suspend fun setDismissedUpdateVersionCode(code: Int) {
         source.setDismissedUpdateVersionCode(code)
     }

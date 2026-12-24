@@ -28,6 +28,8 @@ sealed interface InsightsUiState {
         val dashboard: Dashboard,
         val refreshing: Boolean,
         val showNotificationsNudge: Boolean,
+        /** Records start less than a year ago: suggest a statement for the older fees. */
+        val showStatementNudge: Boolean = false,
     ) : InsightsUiState
 }
 
@@ -47,11 +49,17 @@ class InsightsViewModel @Inject constructor(
         userData.preferences,
     ) { all, r, scan, prefs ->
         val refreshing = scan is ScanState.Scanning
-        val dashboard = Dashboard.build(all, r, LocalDate.now(clock))
+        val today = LocalDate.now(clock)
+        val dashboard = Dashboard.build(all, r, today)
         if (dashboard == null) {
             InsightsUiState.Empty(refreshing)
         } else {
-            InsightsUiState.Ready(dashboard, refreshing, showNotificationsNudge = !prefs.notificationsNudgeDismissed)
+            InsightsUiState.Ready(
+                dashboard,
+                refreshing,
+                showNotificationsNudge = !prefs.notificationsNudgeDismissed,
+                showStatementNudge = !prefs.statementNudgeDismissed && dashboard.trackingSince.isAfter(today.minusYears(1)),
+            )
         }
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InsightsUiState.Loading)
@@ -64,4 +72,6 @@ class InsightsViewModel @Inject constructor(
     fun refresh() = scanManager.start(fromScratch = false)
 
     fun dismissNotificationsNudge() = viewModelScope.launch { userData.setNotificationsNudgeDismissed(true) }
+
+    fun dismissStatementNudge() = viewModelScope.launch { userData.setStatementNudgeDismissed(true) }
 }

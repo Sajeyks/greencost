@@ -8,6 +8,6 @@ import kotlinx.serialization.Serializable
 @Serializable data object InsightsRoute
 
 /** The Insights tab. [onSeeAllFees] opens the full list of transactions. */
-fun NavGraphBuilder.insightsScreen(onSeeAllFees: () -> Unit) {
-    composable<InsightsRoute> { InsightsScreen(onSeeAllFees = onSeeAllFees) }
+fun NavGraphBuilder.insightsScreen(onSeeAllFees: () -> Unit, onAddStatement: () -> Unit) {
+    composable<InsightsRoute> { InsightsScreen(onSeeAllFees = onSeeAllFees, onAddStatement = onAddStatement) }
 }

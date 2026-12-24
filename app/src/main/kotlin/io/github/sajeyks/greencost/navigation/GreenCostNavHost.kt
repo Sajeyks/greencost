@@ -89,7 +89,10 @@ fun GreenCostNavHost(startWithOnboarding: Boolean, link: AppLink?, onLinkHandled
             )
             wrappedHubScreen(onPlay = { navController.navigateToWrapped(it) { launchSingleTop = true } })
             wrappedScreen(onClose = { navController.popBackStack() })
-            insightsScreen(onSeeAllFees = { navController.navigateToTransactions() })
+            insightsScreen(
+                onSeeAllFees = { navController.navigateToTransactions() },
+                onAddStatement = { navController.navigateToTab(TopTab.SETTINGS, SettingsRoute(addStatement = true)) },
+            )
             timelineScreen(
                 onOpenMonth = { navController.navigateToTransactions(it) },
                 onPlayWrapped = { navController.navigateToWrapped(it) { launchSingleTop = true } },
@@ -102,6 +105,8 @@ fun GreenCostNavHost(startWithOnboarding: Boolean, link: AppLink?, onLinkHandled
                     navController.navigate(OnboardingGraph) { popUpTo(navController.graph.id) { inclusive = true } }
                 },
                 onUpdateAvailable = { updateRequested = true },
+                // Fresh, so the finished import isn't saved and brought back with its file picker.
+                onOpenTimeline = { navController.navigateToTab(TopTab.TIMELINE, fresh = true) },
             )
         }
         if (tab != null) BottomBar(tab) { navController.navigateToTab(it) }
@@ -129,8 +134,8 @@ private fun NavDestination?.isOn(tab: TopTab): Boolean =
 private fun NavDestination.hierarchy(): Sequence<NavDestination> = generateSequence(this) { it.parent }
 
 /** Tabs keep their own state and never stack: Insights is always the root. */
-private fun NavController.navigateToTab(tab: TopTab, route: Any = tab.route) {
-    val fresh = route != tab.route
+/** [fresh]: start the tab anew and drop the current tab's saved state (used after a one-off flow). */
+private fun NavController.navigateToTab(tab: TopTab, route: Any = tab.route, fresh: Boolean = route != tab.route) {
     navigate(route) {
         popUpTo<InsightsRoute> { saveState = !fresh }
         launchSingleTop = true

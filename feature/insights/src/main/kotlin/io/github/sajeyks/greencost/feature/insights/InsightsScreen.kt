@@ -32,6 +32,7 @@ import io.github.sajeyks.greencost.core.designsystem.component.GcIcons
 import io.github.sajeyks.greencost.core.designsystem.component.GcPrimaryButton
 import io.github.sajeyks.greencost.core.designsystem.component.GcScreen
 import io.github.sajeyks.greencost.core.designsystem.component.GcSegmented
+import io.github.sajeyks.greencost.core.designsystem.component.GcSecondaryButton
 import io.github.sajeyks.greencost.core.designsystem.component.GcTextButton
 import io.github.sajeyks.greencost.core.designsystem.theme.GcTheme
 import io.github.sajeyks.greencost.core.insights.DashboardRange
@@ -41,7 +42,7 @@ import io.github.sajeyks.greencost.core.ui.Format
 import java.time.LocalDate
 
 @Composable
-internal fun InsightsScreen(onSeeAllFees: () -> Unit, viewModel: InsightsViewModel = hiltViewModel()) {
+internal fun InsightsScreen(onSeeAllFees: () -> Unit, onAddStatement: () -> Unit, viewModel: InsightsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var sharing by remember { mutableStateOf(false) }
     LifecycleResumeEffect(Unit) {
@@ -65,6 +66,7 @@ internal fun InsightsScreen(onSeeAllFees: () -> Unit, viewModel: InsightsViewMod
                 val d = s.dashboard
                 GcSegmented(DashboardRange.entries, d.range, { rangeTab(it, d.end) }, viewModel::selectRange)
                 if (s.showNotificationsNudge) NotificationsNudge(onDismiss = viewModel::dismissNotificationsNudge)
+                if (s.showStatementNudge) StatementNudge(d.trackingSince, onAddStatement, onDismiss = viewModel::dismissStatementNudge)
                 FeesHero(d)
                 RatioTiles(d)
                 FeesChart(d)
@@ -90,13 +92,37 @@ private fun Empty() {
     Spacer(Modifier.height(24.dp))
     Text("Nothing to add up yet", style = GcTheme.type.title, color = GcTheme.colors.text)
     Text(
-        "When M-Pesa messages arrive, GreenCost adds their fees here. You can also add a PDF statement in Settings.",
+        "When M-Pesa messages arrive, GreenCost adds their fees here. You can also add a PDF statement from the Timeline.",
         style = GcTheme.type.body,
         color = GcTheme.colors.text2,
     )
 }
 
 /** Android 13+ asks before an app may notify. Shown once, until turned on or waved away. */
+/** Less than a year of records: a PDF statement can bring in the older fees. Closed for good with "Not now". */
+@Composable
+private fun StatementNudge(since: LocalDate, onAdd: () -> Unit, onDismiss: () -> Unit) {
+    val c = GcTheme.colors
+    GcCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            androidx.compose.material3.Icon(GcIcons.File, contentDescription = null, tint = c.greenText)
+            Text("Count your older fees too", style = GcTheme.type.heading, color = c.text)
+        }
+        Text(
+            "Your M-Pesa messages only go back to ${Format.monthYear(since)}. Add a PDF statement to count the fees from before then.",
+            style = GcTheme.type.bodySmall,
+            color = c.text2,
+        )
+        Text(
+            "Request one in the M-Pesa app or on *334#. It comes by email, with its password by SMS.",
+            style = GcTheme.type.caption,
+            color = c.text2,
+        )
+        GcSecondaryButton("Add statement", onClick = onAdd, modifier = Modifier.fillMaxWidth())
+        GcTextButton("Not now", onClick = onDismiss, modifier = Modifier.fillMaxWidth())
+    }
+}
+
 @Composable
 private fun NotificationsNudge(onDismiss: () -> Unit) {
     if (Build.VERSION.SDK_INT < 33) return

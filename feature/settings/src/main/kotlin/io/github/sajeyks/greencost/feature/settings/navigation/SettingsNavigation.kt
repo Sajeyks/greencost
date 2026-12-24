@@ -12,6 +12,6 @@ import kotlinx.serialization.Serializable
  * @param onDataDeleted everything was wiped: start again from onboarding.
  * @param onUpdateAvailable a manual check found a release: show the update sheet.
  */
-fun NavGraphBuilder.settingsScreen(onDataDeleted: () -> Unit, onUpdateAvailable: () -> Unit) {
-    composable<SettingsRoute> { SettingsScreen(onDataDeleted = onDataDeleted, onUpdateAvailable = onUpdateAvailable) }
+fun NavGraphBuilder.settingsScreen(onDataDeleted: () -> Unit, onUpdateAvailable: () -> Unit, onOpenTimeline: () -> Unit) {
+    composable<SettingsRoute> { SettingsScreen(onDataDeleted = onDataDeleted, onUpdateAvailable = onUpdateAvailable, onOpenTimeline = onOpenTimeline) }
 }

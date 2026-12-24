@@ -1,5 +1,9 @@
 package io.github.sajeyks.greencost.feature.settings
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Dialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -63,7 +67,12 @@ import io.github.sajeyks.greencost.core.updater.UpdateState
 import java.time.LocalDate
 
 @Composable
-internal fun SettingsScreen(onDataDeleted: () -> Unit, onUpdateAvailable: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+internal fun SettingsScreen(
+    onDataDeleted: () -> Unit,
+    onUpdateAvailable: () -> Unit,
+    onOpenTimeline: () -> Unit,
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pdf by viewModel.pdf.collectAsStateWithLifecycle()
     val update by viewModel.updateState.collectAsStateWithLifecycle()
@@ -89,7 +98,10 @@ internal fun SettingsScreen(onDataDeleted: () -> Unit, onUpdateAvailable: () -> 
         if (uri != null) viewModel.exportCsv(uri)
     }
     LaunchedEffect(Unit) {
-        if (viewModel.openPickerOnStart) pickPdf.launch(arrayOf("application/pdf"))
+        if (viewModel.openPickerOnStart) {
+            viewModel.pickerOpened()
+            pickPdf.launch(arrayOf("application/pdf"))
+        }
     }
 
     LaunchedEffect(message) {
@@ -140,7 +152,20 @@ internal fun SettingsScreen(onDataDeleted: () -> Unit, onUpdateAvailable: () -> 
 
         Section("Data sources")
         SmsCard(state)
-        PdfCard(pdf, state, onPick = { pickPdf.launch(arrayOf("application/pdf")) }, viewModel = viewModel)
+        PdfCard(state, onPick = { pickPdf.launch(arrayOf("application/pdf")) })
+        ImportDialog(
+            step = pdf,
+            state = state,
+            onPickAnother = {
+                viewModel.cancelPdf()
+                pickPdf.launch(arrayOf("application/pdf"))
+            },
+            onOpenTimeline = {
+                viewModel.cancelPdf()
+                onOpenTimeline()
+            },
+            viewModel = viewModel,
+        )
 
         Section("Your data")
         GcCard {
@@ -255,7 +280,7 @@ private fun SmsCard(state: SettingsUiState) {
 }
 
 @Composable
-private fun PdfCard(step: PdfStep, state: SettingsUiState, onPick: () -> Unit, viewModel: SettingsViewModel) {
+private fun PdfCard(state: SettingsUiState, onPick: () -> Unit) {
     val c = GcTheme.colors
     GcCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -265,25 +290,90 @@ private fun PdfCard(step: PdfStep, state: SettingsUiState, onPick: () -> Unit, v
                 Text("Reach years your SMS no longer has. Nothing is counted twice.", style = GcTheme.type.caption, color = c.text2)
             }
         }
-        when (step) {
-            PdfStep.Idle -> GcSecondaryButton("Add a statement", onClick = onPick)
-            is PdfStep.Working -> Text("Reading ${step.fileName}…", style = GcTheme.type.bodySmall, color = c.text2)
-            is PdfStep.NeedsPassword -> PasswordStep(step, viewModel)
-            is PdfStep.Done -> {
-                Text(step.message, style = GcTheme.type.bodySmall, color = c.greenText)
-                GcSecondaryButton("Add another", onClick = onPick)
-            }
-            is PdfStep.Problem -> {
-                Text(step.message, style = GcTheme.type.bodySmall, color = c.feeText)
-                GcSecondaryButton("Choose a different file", onClick = onPick)
-            }
-        }
+        GcSecondaryButton("Add a statement", onClick = onPick)
         state.imports.forEach { imp ->
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(imp.fileName, style = GcTheme.type.bodySmall, color = c.text, maxLines = 1)
                     val range = if (imp.firstDate != null && imp.lastDate != null) "${Format.monthYear(imp.firstDate!!)} – ${Format.monthYear(imp.lastDate!!)} · " else ""
                     Text("$range${Format.count(imp.result.added)} added", style = GcTheme.type.caption, color = c.text2)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The whole import, in one place you can't miss: password, a spinner while it reads,
+ * then what it added and where to see it. Can't be closed while it is reading.
+ */
+@Composable
+private fun ImportDialog(
+    step: PdfStep,
+    state: SettingsUiState,
+    onPickAnother: () -> Unit,
+    onOpenTimeline: () -> Unit,
+    viewModel: SettingsViewModel,
+) {
+    if (step == PdfStep.Idle) return
+    val c = GcTheme.colors
+    val working = step is PdfStep.Working
+    Dialog(
+        onDismissRequest = { if (!working) viewModel.cancelPdf() },
+        properties = DialogProperties(dismissOnBackPress = !working, dismissOnClickOutside = false),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(GcDimens.radiusCard))
+                .background(c.surface)
+                .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            when (step) {
+                PdfStep.Idle -> Unit
+                is PdfStep.NeedsPassword -> {
+                    Text("Open your statement", style = GcTheme.type.heading, color = c.text)
+                    PasswordStep(step, viewModel)
+                }
+                is PdfStep.Working -> {
+                    Text("Adding your statement", style = GcTheme.type.heading, color = c.text)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        CircularProgressIndicator(color = c.green, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
+                        Text(
+                            "Reading ${step.fileName} and matching it with what's already counted. A long statement can take a minute.",
+                            style = GcTheme.type.bodySmall,
+                            color = c.text2,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+                is PdfStep.Done -> {
+                    Text(if (step.added > 0) "Statement added" else "Nothing new in this statement", style = GcTheme.type.heading, color = c.text)
+                    val covers = state.imports.firstOrNull { it.fileName == step.fileName }?.let { imp ->
+                        if (imp.firstDate != null && imp.lastDate != null) "It covers ${Format.monthYear(imp.firstDate!!)} – ${Format.monthYear(imp.lastDate!!)}." else null
+                    }
+                    val lines = buildList {
+                        add(
+                            when (step.added) {
+                                0 -> "Every transaction in it was already counted."
+                                1 -> "1 new transaction is now in your numbers."
+                                else -> "${Format.count(step.added)} new transactions are now in your numbers."
+                            },
+                        )
+                        if (step.added > 0 && step.known > 0) add("${Format.count(step.known)} were already counted and weren't added twice.")
+                        if (step.skipped > 0) add("${Format.count(step.skipped)} lines couldn't be read and were skipped.")
+                        covers?.let(::add)
+                    }
+                    Text(lines.joinToString(" "), style = GcTheme.type.bodySmall, color = c.text2)
+                    GcPrimaryButton("See my Timeline", onClick = onOpenTimeline)
+                    GcTextButton("Done", onClick = viewModel::cancelPdf, modifier = Modifier.fillMaxWidth())
+                }
+                is PdfStep.Problem -> {
+                    Text("Couldn't add that statement", style = GcTheme.type.heading, color = c.text)
+                    Text(step.message, style = GcTheme.type.bodySmall, color = c.text2)
+                    GcSecondaryButton("Choose a different file", onClick = onPickAnother)
+                    GcTextButton("Close", onClick = viewModel::cancelPdf, modifier = Modifier.fillMaxWidth())
                 }
             }
         }

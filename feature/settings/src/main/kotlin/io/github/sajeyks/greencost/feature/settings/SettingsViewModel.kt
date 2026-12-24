@@ -39,7 +39,8 @@ sealed interface PdfStep {
     data object Idle : PdfStep
     data class NeedsPassword(val uri: Uri, val fileName: String, val wrongPassword: Boolean) : PdfStep
     data class Working(val fileName: String) : PdfStep
-    data class Done(val message: String) : PdfStep
+    /** [known]: rows already counted from SMS or an earlier statement, matched rather than added. */
+    data class Done(val fileName: String, val added: Int, val known: Int, val skipped: Int) : PdfStep
     data class Problem(val message: String) : PdfStep
 }
 
@@ -69,7 +70,15 @@ class SettingsViewModel @Inject constructor(
     private val updater: Updater,
     val appInfo: AppInfo,
 ) : ViewModel() {
-    val openPickerOnStart: Boolean = savedStateHandle.toRoute<SettingsRoute>().addStatement
+    private val handle = savedStateHandle
+
+    /** Open the picker once per visit: not again if this screen is restored later. */
+    val openPickerOnStart: Boolean
+        get() = handle.toRoute<SettingsRoute>().addStatement && handle.get<Boolean>(PICKER_OPENED) != true
+
+    fun pickerOpened() {
+        handle[PICKER_OPENED] = true
+    }
 
     val state: StateFlow<SettingsUiState> = combine(
         userData.preferences,
@@ -110,14 +119,7 @@ class SettingsViewModel @Inject constructor(
         _pdf.value = when (val outcome = importer.import(uri, password?.takeIf { it.isNotEmpty() })) {
             is StatementOutcome.Imported -> {
                 val r = outcome.result
-                val parts = buildList {
-                    add("${Format.count(r.added)} new")
-                    // Rows already recorded (from SMS or an earlier import) are matched, never added again.
-                    val known = (r.read - r.added).coerceAtLeast(0)
-                    if (known > 0) add("${Format.count(known)} already recorded")
-                    if (r.notUnderstood > 0) add("${Format.count(r.notUnderstood)} lines skipped")
-                }
-                PdfStep.Done("${outcome.fileName}: ${parts.joinToString(", ")}.")
+                PdfStep.Done(outcome.fileName, r.added, (r.read - r.added).coerceAtLeast(0), r.notUnderstood)
             }
             StatementOutcome.NeedsPassword -> PdfStep.NeedsPassword(uri, fileName, wrongPassword = password != null)
             StatementOutcome.NotAStatement -> PdfStep.Problem("That PDF doesn’t look like an M-Pesa statement.")
@@ -151,3 +153,5 @@ class SettingsViewModel @Inject constructor(
         }
     }
 }
+
+private const val PICKER_OPENED = "picker_opened"

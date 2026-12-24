@@ -20,4 +20,6 @@ data class UserPreferences(
     val dismissedUpdateVersionCode: Int = 0,
     /** The notifications nudge on Insights was closed. */
     val notificationsNudgeDismissed: Boolean = false,
+    /** The "add a statement" card on Insights, for short histories, was closed. */
+    val statementNudgeDismissed: Boolean = false,
 )

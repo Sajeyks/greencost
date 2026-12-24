@@ -20,6 +20,10 @@ object GcIcons {
         moveTo(6f, 6f); lineTo(18f, 18f)
         moveTo(18f, 6f); lineTo(6f, 18f)
     }
+    val Plus: ImageVector = icon("plus") {
+        moveTo(12f, 5f); lineTo(12f, 19f)
+        moveTo(5f, 12f); lineTo(19f, 12f)
+    }
     val Back: ImageVector = icon("back") {
         moveTo(19f, 12f); lineTo(5f, 12f)
         moveTo(11f, 6f); lineTo(5f, 12f); lineTo(11f, 18f)

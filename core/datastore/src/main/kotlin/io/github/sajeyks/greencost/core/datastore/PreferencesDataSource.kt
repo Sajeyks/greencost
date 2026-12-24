@@ -30,6 +30,7 @@ class PreferencesDataSource @Inject constructor(
             lastUpdateCheckMillis = p[Keys.lastUpdateCheck] ?: 0L,
             dismissedUpdateVersionCode = p[Keys.dismissedUpdate] ?: 0,
             notificationsNudgeDismissed = p[Keys.nudgeDismissed] ?: false,
+            statementNudgeDismissed = p[Keys.statementNudgeDismissed] ?: false,
         )
     }
 
@@ -66,6 +67,10 @@ class PreferencesDataSource @Inject constructor(
     suspend fun setNotificationsNudgeDismissed(done: Boolean) {
         store.edit { it[Keys.nudgeDismissed] = done }
     }
+
+    suspend fun setStatementNudgeDismissed(done: Boolean) {
+        store.edit { it[Keys.statementNudgeDismissed] = done }
+    }
     suspend fun clear() {
         store.edit { it.clear() }
     }
@@ -82,5 +87,6 @@ class PreferencesDataSource @Inject constructor(
         val lastUpdateCheck = longPreferencesKey("last_update_check_millis")
         val dismissedUpdate = intPreferencesKey("dismissed_update_version_code")
         val nudgeDismissed = booleanPreferencesKey("notifications_nudge_dismissed")
+        val statementNudgeDismissed = booleanPreferencesKey("statement_nudge_dismissed")
     }
 }
