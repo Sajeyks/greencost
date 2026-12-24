@@ -25,6 +25,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -77,7 +78,15 @@ import kotlin.math.roundToInt
  * The image is captured from the preview at full resolution, so what you see is what is sent.
  */
 @Composable
-fun ShareSheet(card: ShareCard, onDismiss: () -> Unit, viewModel: ShareViewModel = hiltViewModel()) {
+fun ShareSheet(card: ShareCard, onDismiss: () -> Unit, viewModel: ShareViewModel = hiltViewModel()) =
+    ShareSheet(card, picture = null, onDismiss = onDismiss, viewModel = viewModel)
+
+/**
+ * Shares [picture] exactly as drawn, at 1080 x 1920 (laid out 400 dp wide), instead of a made-up card.
+ * [card] still gives the sheet's title, the file name and the caption.
+ */
+@Composable
+fun ShareSheet(card: ShareCard, picture: (@Composable () -> Unit)?, onDismiss: () -> Unit, viewModel: ShareViewModel = hiltViewModel()) {
     val hide by viewModel.hideAmounts.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     var format by rememberSaveable { mutableStateOf(CardFormat.STORY) }
@@ -88,7 +97,7 @@ fun ShareSheet(card: ShareCard, onDismiss: () -> Unit, viewModel: ShareViewModel
 
     fun send(outlet: Outlet) = scope.launch {
         val bitmap = layer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
-        viewModel.share(outlet, card, bitmap) { context.startActivity(it) }
+        viewModel.share(outlet, card, bitmap, hideCaption = picture == null && hide) { context.startActivity(it) }
     }
 
     val storage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -136,11 +145,15 @@ fun ShareSheet(card: ShareCard, onDismiss: () -> Unit, viewModel: ShareViewModel
                 GcIconButton(GcIcons.Close, "Close", onClick = onDismiss)
             }
 
-            ScaledCard(card, format, hide, viewModel.link, layer, Modifier.weight(1f).fillMaxWidth())
+            if (picture != null) {
+                ScaledPicture(card, layer, Modifier.weight(1f).fillMaxWidth(), picture)
+            } else {
+                ScaledCard(card, format, hide, viewModel.link, layer, Modifier.weight(1f).fillMaxWidth())
 
-            GcSegmented(CardFormat.entries, format, { it.label }, { format = it })
+                GcSegmented(CardFormat.entries, format, { it.label }, { format = it })
 
-            HideRow(hide) { viewModel.setHideAmounts(it) }
+                HideRow(hide) { viewModel.setHideAmounts(it) }
+            }
 
             Text(
                 if (message != null) message!! else "Every card and caption carries your download link: ${viewModel.link}",
@@ -195,6 +208,48 @@ private fun ScaledCard(card: ShareCard, format: CardFormat, hide: Boolean, link:
         }
     }
 }
+
+/** The picture is laid out at its real size, then drawn scaled down; the capture keeps full size. */
+@Composable
+private fun ScaledPicture(card: ShareCard, layer: GraphicsLayer, modifier: Modifier, picture: @Composable () -> Unit) {
+    val format = CardFormat.STORY
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val scale = min(constraints.maxWidth / format.widthPx.toFloat(), constraints.maxHeight / format.heightPx.toFloat())
+        val density = LocalDensity.current
+        val w = with(density) { (format.widthPx * scale).toDp() }
+        val h = with(density) { (format.heightPx * scale).toDp() }
+        Box(
+            Modifier
+                .size(w, h)
+                .clip(RoundedCornerShape(16.dp))
+                .clearAndSetSemantics { contentDescription = "Preview: ${card.headline.pick(false)} ${card.sub.pick(false)}" }
+                .layout { measurable, _ ->
+                    val placeable = measurable.measure(Constraints.fixed(format.widthPx, format.heightPx))
+                    layout((format.widthPx * scale).roundToInt(), (format.heightPx * scale).roundToInt()) {
+                        placeable.placeWithLayer(0, 0) {
+                            scaleX = scale
+                            scaleY = scale
+                            transformOrigin = TransformOrigin(0f, 0f)
+                        }
+                    }
+                },
+        ) {
+            val pictureDensity = androidx.compose.ui.unit.Density(density = format.widthPx / PICTURE_WIDTH_DP, fontScale = 1f)
+            CompositionLocalProvider(LocalDensity provides pictureDensity) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .drawWithContent {
+                            layer.record { this@drawWithContent.drawContent() }
+                            drawLayer(layer)
+                        },
+                ) { picture() }
+            }
+        }
+    }
+}
+
+private const val PICTURE_WIDTH_DP = 400f
 
 @Composable
 private fun HideRow(hide: Boolean, onChange: (Boolean) -> Unit) {

@@ -36,8 +36,8 @@ class ShareViewModel @Inject constructor(
 
     fun isInstalled(outlet: Outlet) = outlets.isInstalled(outlet)
 
-    fun share(outlet: Outlet, card: ShareCard, image: Bitmap, launch: (Intent) -> Unit) = viewModelScope.launch {
-        val caption = card.caption(hideAmounts.value, fullLink)
+    fun share(outlet: Outlet, card: ShareCard, image: Bitmap, hideCaption: Boolean, launch: (Intent) -> Unit) = viewModelScope.launch {
+        val caption = card.caption(hideCaption, fullLink)
         _message.value = when (val r = outlets.share(outlet, image, "greencost-${card.id}", caption, launch)) {
             ShareResult.Opened -> null
             ShareResult.OpenedCaptionCopied -> "Caption with your link copied. Paste it in ${outlet.label}."

@@ -13,6 +13,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.LocalIndication
@@ -181,15 +187,7 @@ private fun StoryPlayer(report: WrappedReport, stories: List<WrappedStory>, onCl
                             .padding(vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(18.dp, if (shown == WrappedStory.TOTAL) Alignment.CenterVertically else Alignment.Top),
                     ) {
-                        val st = shown.style()
-                        when (shown) {
-                            WrappedStory.TOTAL -> TotalStory(report, st)
-                            WrappedStory.PER_1000 -> Per1000Story(report, st)
-                            WrappedStory.CATEGORIES -> CategoriesStory(report, st)
-                            WrappedStory.FULIZA -> FulizaStory(report, st)
-                            WrappedStory.TYPICAL_MONTH -> TypicalMonthStory(report, st)
-                            WrappedStory.PEAKS -> PeaksStory(report, st)
-                        }
+                        StoryBody(report, shown)
                     }
                 }
             }
@@ -216,8 +214,68 @@ private fun StoryPlayer(report: WrappedReport, stories: List<WrappedStory>, onCl
 }
 
 @Composable
+private fun ColumnScope.StoryBody(report: WrappedReport, story: WrappedStory) {
+    val st = story.style()
+    when (story) {
+        WrappedStory.TOTAL -> TotalStory(report, st)
+        WrappedStory.PER_1000 -> Per1000Story(report, st)
+        WrappedStory.CATEGORIES -> CategoriesStory(report, st)
+        WrappedStory.FULIZA -> FulizaStory(report, st)
+        WrappedStory.TYPICAL_MONTH -> TypicalMonthStory(report, st)
+        WrappedStory.PEAKS -> PeaksStory(report, st)
+    }
+}
+
+/** Share shares the story as it is on screen; the card only names the file and writes the caption. */
+@Composable
 private fun ShareStory(report: WrappedReport, story: WrappedStory, onDismiss: () -> Unit) {
-    ShareSheet(card = remember(report, story) { ShareCards.forStory(report, story) }, onDismiss = onDismiss)
+    ShareSheet(
+        card = remember(report, story) { ShareCards.forStory(report, story) },
+        picture = { StoryPicture(report, story) },
+        onDismiss = onDismiss,
+    )
+}
+
+/**
+ * The story as on screen, without the buttons, plus one line with the download link.
+ * A story taller than the picture is scaled down to fit rather than cut off.
+ */
+@Composable
+private fun StoryPicture(report: WrappedReport, story: WrappedStory) {
+    val style = story.style()
+    Column(Modifier.fillMaxSize().background(style.background).padding(horizontal = 24.dp, vertical = 28.dp)) {
+        Text(title(report), fontFamily = GcFonts.Display, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = style.text)
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .clipToBounds()
+                .layout { measurable, constraints ->
+                    // Lay the story out at full width and natural height, then shrink it if it doesn't fit.
+                    val p = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+                    val fit = minOf(1f, constraints.maxHeight / p.height.toFloat())
+                    layout(constraints.maxWidth, constraints.maxHeight) {
+                        val top = if (story == WrappedStory.TOTAL) ((constraints.maxHeight - p.height * fit) / 2).toInt() else 0
+                        p.placeWithLayer(((constraints.maxWidth - p.width * fit) / 2).toInt(), top) {
+                            scaleX = fit
+                            scaleY = fit
+                            transformOrigin = TransformOrigin(0f, 0f)
+                        }
+                    }
+                },
+        ) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                StoryBody(report, story)
+            }
+        }
+        Text(
+            "Find yours with GreenCost · sajeyks.github.io/greencost",
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            color = style.text,
+            modifier = Modifier.alpha(0.85f),
+        )
+    }
 }
 
 private fun title(r: WrappedReport): String = when (val p = r.period) {
